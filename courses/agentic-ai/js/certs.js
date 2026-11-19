@@ -2,6 +2,7 @@
 // Part certificates are generated in the learner's browser, like Cloud Island's; the final
 // certificate also carries the GitHub repository, commit and workflow run that passed.
 import { cyrb53 } from '../../../js/hash.js';
+import { linkedInText, xText } from '../../../js/social.js';
 import { CERTS, FINAL_CERT, LEVELS, WORLDS, BOSS_STARS } from './data.js';
 
 export const STORAGE_KEY = 'agentic-ai-saga-v1';
@@ -50,6 +51,17 @@ export function awardCerts(progress) {
 
 export const allPartsDone = (progress) => CERTS.every((c) => (progress.get('certs') || {})[c.id]);
 
+// The link to share in a post: the site's share.php gives LinkedIn the certificate's card
+// (image + link) and sends people on to the check page.
+export function shareURL(name, id, date, final = null) {
+  const u = new URL('../../../share.php', import.meta.url);
+  const proof = final ? `${final.repo}@${final.sha}#${final.run}` : '';
+  const q = { c: id, n: name, d: date, k: certCode(name, id, date, proof) };
+  if (final) Object.assign(q, { r: final.repo, s: final.sha, u: final.run });
+  u.search = new URLSearchParams(q).toString();
+  return u.href;
+}
+
 export function linkedInAddURL(name, cert, date, final = null) {
   const [y, m] = date.split('-');
   const proof = final ? `${final.repo}@${final.sha}#${final.run}` : '';
@@ -64,17 +76,21 @@ export function linkedInAddURL(name, cert, date, final = null) {
   })}`;
 }
 
-export const linkedInPostURL = (text) => `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(text)}`;
+// A ready-made LinkedIn post; its only link is the share link, which LinkedIn turns into the
+// certificate's card under the post.
+export const postText = (cert, name, date, final = null) => linkedInText({
+  title: cert.title,
+  about: final
+    ? 'I built and shipped an AI agent (tools, MCP, retrieval, human approval and evals) and it passed the course’s automated checks on GitHub.'
+    : `From the Agentic AI Saga, a free playable 3D course by Yumnam Momojit Singh. What I practised: ${cert.skills.join(' · ')}.`,
+  url: shareURL(name, cert.id, date, final),
+  tags: ['AgenticAI', 'AIAgents', 'LifelongLearning'],
+});
 
-export function postText(cert, url, final = null) {
-  return `🎓 I just earned the “${cert.title}” certificate in the Agentic AI Saga, a playable 3D course by Yumnam Momojit Singh.
-
-${final ? `My final project, an AI agent with tools, MCP, retrieval, human approval and evals, passed the course’s automated checks: https://github.com/${final.repo}\n\n` : ''}What I practised: ${cert.skills.join(' · ')}
-
-🔗 Check it: ${url}
-
-#AgenticAI #AIAgents #LifelongLearning`;
-}
+// The shorter post for X
+export const postTextX = (cert, name, date, final = null) => xText({
+  title: cert.title, where: 'in the Agentic AI Saga', url: shareURL(name, cert.id, date, final), tags: ['AgenticAI', 'AIAgents'],
+});
 
 export const partName = (part) => `${WORLDS[part].emoji} Part ${part + 1} · ${WORLDS[part].name}`;
 

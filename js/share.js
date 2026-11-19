@@ -1,34 +1,37 @@
 // The share sheet for certificates and progress snapshots: a preview of the image, plus
-// download, copy, "post on LinkedIn" (text ready + image to attach) and the phone's share menu.
+// “Share on LinkedIn” (see social.js), “Post on X”, the share menu, download and copy.
 import { esc } from './utils.js';
 import { downloadBlob } from './cert-image.js';
+import { shareOnLinkedIn, shareOnX, shareMenu, canShareFile, onPhone, linkedInStatus, X_STATUS, shareHelp, copyText, COPIED_STATUS, COPY_FAILED_STATUS } from './social.js';
 
-// LinkedIn's post composer, opened with the text already filled in
-export const linkedInPostURL = (text) => `https://www.linkedin.com/feed/?shareActive=true&text=${encodeURIComponent(text)}`;
+let current = null; // { blob, url, file, filename, title, text, xText, downloaded, onAction, linkCard }
 
-let current = null; // { blob, url, file, filename, title, text, downloaded, onAction }
-
-export async function openShareSheet({ UI, kicker, title, color, canvas, filename, alt, text, intro = '', extra = '', note = '', onAction = null }) {
+// linkCard: the post text holds a share link whose preview card already shows the image,
+// so “Share on LinkedIn” doesn't need the image attached by hand.
+// xText: a short post for X (no X button without one).
+export async function openShareSheet({ UI, kicker, title, color, canvas, filename, alt, text, xText = '', intro = '', extra = '', note = '', onAction = null, linkCard = false }) {
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (current) URL.revokeObjectURL(current.url);
   const file = new File([blob], filename, { type: 'image/png' });
-  current = { blob, url: URL.createObjectURL(blob), file, filename, title, text, downloaded: false, onAction };
-  const canNative = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+  current = { blob, url: URL.createObjectURL(blob), file, filename, title, text, xText, downloaded: false, onAction, linkCard };
+  const canNative = canShareFile(file);
   const canCopy = typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write;
   UI.showRawPanel({
     kicker, title, color,
     html: `${intro}
       <figure class="share-preview"><img src="${current.url}" alt="${esc(alt || title)}" /></figure>
       <div class="share-actions">
-        ${canNative ? '<button class="btn primary" data-share="native">📤 Share…</button>' : ''}
-        <button class="btn ${canNative ? '' : 'primary'} li-post" data-share="linkedin"><b class="li-mark">in</b> Post on LinkedIn</button>
+        <button class="btn primary li-post" data-share="linkedin"><b class="li-mark">in</b> Share on LinkedIn</button>
+        ${xText ? '<button class="btn x-post" data-share="x"><b class="x-mark">𝕏</b> Post on X</button>' : ''}
+        ${canNative ? '<button class="btn" data-share="native">📤 Share…</button>' : ''}
         <button class="btn" data-share="download">⬇ Download image</button>
-        ${canCopy ? '<button class="btn" data-share="copy">📋 Copy image</button>' : ''}
+        <button class="btn" data-share="copytext">📋 Copy post</button>
+        ${canCopy ? '<button class="btn" data-share="copy">🖼 Copy image</button>' : ''}
         ${extra}
       </div>
       <p class="share-status" id="share-status" role="status" aria-live="polite"></p>
       <label class="share-text"><span>Your post (edit it as you like)</span><textarea id="share-text" rows="8" spellcheck="true">${esc(text)}</textarea></label>
-      <p class="muted">“Post on LinkedIn” copies this text, saves the image and opens LinkedIn's post box. Add the image there with the photo button (or press Ctrl+V after “Copy image”), check the text and press Post. ${note}</p>`,
+      <p class="muted">${shareHelp({ phone: canNative && onPhone(), linkCard, x: !!xText })} ${note}</p>`,
   });
 }
 
@@ -56,12 +59,16 @@ export function handleShareClick(target) {
       () => status('This browser would not copy the image. Use “Download image” instead.')
     );
   } else if (kind === 'linkedin') {
-    window.open(linkedInPostURL(text), '_blank', 'noopener');
-    navigator.clipboard?.writeText(text).catch(() => {});
-    if (!current.downloaded) download();
-    status('✔ Post text copied · ✔ Image saved · LinkedIn is opening in a new tab. Add the image with the photo button, then press Post.');
+    const how = shareOnLinkedIn({ text, file: current.file, title: current.title });
+    if (how === 'linkedin' && !current.linkCard && !current.downloaded) download();
+    status(linkedInStatus(how, current.linkCard));
+  } else if (kind === 'x') {
+    shareOnX(current.xText);
+    status(X_STATUS);
   } else if (kind === 'native') {
-    navigator.share({ files: [current.file], title: current.title, text }).catch(() => {});
+    shareMenu({ file: current.file, title: current.title, text });
+  } else if (kind === 'copytext') {
+    copyText(text).then((ok) => status(ok ? COPIED_STATUS : COPY_FAILED_STATUS));
   } else if (kind === 'link') {
     navigator.clipboard?.writeText(b.dataset.link).then(
       () => status('🔗 Link copied.'),

@@ -6,3 +6,6 @@
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Server secrets (the real courses-config.php lives outside the repo; this guards against copies)
+courses-config.php

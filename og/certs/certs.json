@@ -1,0 +1,322 @@
+{
+ "explorer": {
+  "icon": "🧭",
+  "title": "Cloud Island Explorer",
+  "skill": "Navigated every zone of an interactive 3D portfolio",
+  "course": "Cloud Island",
+  "verify": "verify.html",
+  "play": ""
+ },
+ "voyager": {
+  "icon": "🗺️",
+  "title": "Archipelago Voyager",
+  "skill": "Travelled the whole archipelago by train, cable car and bridges",
+  "course": "Cloud Island",
+  "verify": "verify.html",
+  "play": ""
+ },
+ "adventurer": {
+  "icon": "🏆",
+  "title": "Island Adventurer",
+  "skill": "Completed every physical challenge: riding, stunts, hoops, jumping, gems, climbing, wading",
+  "course": "Cloud Island",
+  "verify": "verify.html",
+  "play": ""
+ },
+ "agents": {
+  "icon": "🤖",
+  "title": "AI Agents Foundations",
+  "skill": "Perceive → think → act loop, tools, memory, planning and guardrails",
+  "course": "Cloud Island",
+  "verify": "verify.html",
+  "play": ""
+ },
+ "ml": {
+  "icon": "📈",
+  "title": "Machine Learning Foundations",
+  "skill": "Features, labels, training and supervised vs unsupervised vs reinforcement learning",
+  "course": "Cloud Island",
+  "verify": "verify.html",
+  "play": ""
+ },
+ "deep": {
+  "icon": "🧠",
+  "title": "Deep Learning Essentials",
+  "skill": "Neurons, layers, backpropagation and convolutional networks",
+  "course": "Cloud Island",
+  "verify": "verify.html",
+  "play": ""
+ },
+ "web3d": {
+  "icon": "🧊",
+  "title": "3D Web Graphics (Three.js)",
+  "skill": "Scene, camera, renderer, meshes, materials, lights and raycasting",
+  "course": "Cloud Island",
+  "verify": "verify.html",
+  "play": ""
+ },
+ "solver": {
+  "icon": "🧮",
+  "title": "Problem Solver",
+  "skill": "Number theory, combinatorics, probability and algorithmic thinking",
+  "course": "Cloud Island",
+  "verify": "verify.html",
+  "play": ""
+ },
+ "cube": {
+  "icon": "🧩",
+  "title": "Cube Master",
+  "skill": "Spatial reasoning with a 3×3 Rubik’s Cube",
+  "course": "Cloud Island",
+  "verify": "verify.html",
+  "play": ""
+ },
+ "heritage": {
+  "icon": "🏇",
+  "title": "Manipur Heritage",
+  "skill": "The story of Sagol Kangjei and the Meitei calendar",
+  "course": "Cloud Island",
+  "verify": "verify.html",
+  "play": ""
+ },
+ "fieldml": {
+  "icon": "🌲",
+  "title": "Field Data Scientist",
+  "skill": "Collected a labelled dataset in the field, grew a decision tree and validated it on unseen data",
+  "course": "Cloud Island",
+  "verify": "verify.html",
+  "play": ""
+ },
+ "algo": {
+  "icon": "🏜️",
+  "title": "Algorithms Adventurer",
+  "skill": "Found a target by binary search, sorted by comparisons and checked shortest paths with BFS and Dijkstra",
+  "course": "Cloud Island",
+  "verify": "verify.html",
+  "play": ""
+ },
+ "network": {
+  "icon": "🌊",
+  "title": "Network Navigator",
+  "skill": "Packets, DNS, TCP and load balancing",
+  "course": "Cloud Island",
+  "verify": "verify.html",
+  "play": ""
+ },
+ "architect": {
+  "icon": "🏙️",
+  "title": "Cloud City Architect",
+  "skill": "Designing resilient cloud architectures",
+  "course": "Cloud Island",
+  "verify": "verify.html",
+  "play": ""
+ },
+ "cyber": {
+  "icon": "🗿",
+  "title": "Cyber Guardian",
+  "skill": "Ciphers, phishing awareness and secure thinking",
+  "course": "Cloud Island",
+  "verify": "verify.html",
+  "play": ""
+ },
+ "grand": {
+  "icon": "🎓",
+  "title": "Cloud Island Grand Certificate",
+  "skill": "Earned ten or more Cloud Island certificates by exploring, playing and learning",
+  "course": "Cloud Island",
+  "verify": "verify.html",
+  "play": ""
+ },
+ "aai-foundations": {
+  "icon": "🧭",
+  "title": "Agent Foundations",
+  "skill": "Explained the agent loop and chose between workflows and agents",
+  "course": "Agentic AI Saga",
+  "verify": "courses/agentic-ai/verify.html",
+  "play": "courses/agentic-ai/"
+ },
+ "aai-prompts": {
+  "icon": "✍️",
+  "title": "Agent Prompt Designer",
+  "skill": "Designed system prompts, reasoning steps and structured outputs for agents",
+  "course": "Agentic AI Saga",
+  "verify": "courses/agentic-ai/verify.html",
+  "play": "courses/agentic-ai/"
+ },
+ "aai-tools": {
+  "icon": "🧰",
+  "title": "Tool-Use Builder",
+  "skill": "Defined tools, handled tool errors and ran a tool-use loop",
+  "course": "Agentic AI Saga",
+  "verify": "courses/agentic-ai/verify.html",
+  "play": "courses/agentic-ai/"
+ },
+ "aai-mcp": {
+  "icon": "🔌",
+  "title": "MCP Integrator",
+  "skill": "Connected models to tools and data with the Model Context Protocol",
+  "course": "Agentic AI Saga",
+  "verify": "courses/agentic-ai/verify.html",
+  "play": "courses/agentic-ai/"
+ },
+ "aai-planning": {
+  "icon": "🗺️",
+  "title": "Agent Planner",
+  "skill": "Used ReAct, plan-and-execute, reflection and replanning",
+  "course": "Agentic AI Saga",
+  "verify": "courses/agentic-ai/verify.html",
+  "play": "courses/agentic-ai/"
+ },
+ "aai-memory": {
+  "icon": "🧠",
+  "title": "Memory Architect",
+  "skill": "Managed context, long-term memory and agentic retrieval",
+  "course": "Agentic AI Saga",
+  "verify": "courses/agentic-ai/verify.html",
+  "play": "courses/agentic-ai/"
+ },
+ "aai-multi": {
+  "icon": "🤝",
+  "title": "Multi-Agent Coordinator",
+  "skill": "Orchestrated agents, handoffs and reviews, and knew when not to",
+  "course": "Agentic AI Saga",
+  "verify": "courses/agentic-ai/verify.html",
+  "play": "courses/agentic-ai/"
+ },
+ "aai-action": {
+  "icon": "💻",
+  "title": "Action Agent Engineer",
+  "skill": "Built coding, browser and workflow agents inside safe sandboxes",
+  "course": "Agentic AI Saga",
+  "verify": "courses/agentic-ai/verify.html",
+  "play": "courses/agentic-ai/"
+ },
+ "aai-safety": {
+  "icon": "🛡️",
+  "title": "Agent Safety & Evals",
+  "skill": "Defended agents against injection and evaluated them honestly",
+  "course": "Agentic AI Saga",
+  "verify": "courses/agentic-ai/verify.html",
+  "play": "courses/agentic-ai/"
+ },
+ "aai-production": {
+  "icon": "🚀",
+  "title": "Agent in Production",
+  "skill": "Traced, limited and deployed agents for production",
+  "course": "Agentic AI Saga",
+  "verify": "courses/agentic-ai/verify.html",
+  "play": "courses/agentic-ai/"
+ },
+ "aai-final": {
+  "icon": "🎓",
+  "title": "Certified Agentic AI Engineer",
+  "skill": "Built and shipped an agent whose project passed the course’s automated verification",
+  "course": "Agentic AI Saga",
+  "verify": "courses/agentic-ai/verify.html",
+  "play": "courses/agentic-ai/"
+ },
+ "aie-python": {
+  "icon": "🏝️",
+  "title": "Python for AI Engineers",
+  "skill": "Wrote Python functions, compared algorithm costs and served a model behind an API",
+  "course": "AI Engineer Saga",
+  "verify": "courses/ai-engineer/verify.html",
+  "play": "courses/ai-engineer/"
+ },
+ "aie-linalg": {
+  "icon": "🔷",
+  "title": "Linear Algebra for ML",
+  "skill": "Combined vectors, transformed space with matrices and found eigenvectors",
+  "course": "AI Engineer Saga",
+  "verify": "courses/ai-engineer/verify.html",
+  "play": "courses/ai-engineer/"
+ },
+ "aie-optim": {
+  "icon": "⛰️",
+  "title": "Gradient Descent & Optimisation",
+  "skill": "Tuned learning rates and used momentum to reach a minimum",
+  "course": "AI Engineer Saga",
+  "verify": "courses/ai-engineer/verify.html",
+  "play": "courses/ai-engineer/"
+ },
+ "aie-prob": {
+  "icon": "🎲",
+  "title": "Probability for AI",
+  "skill": "Updated beliefs with Bayes’ rule and measured uncertainty with entropy",
+  "course": "AI Engineer Saga",
+  "verify": "courses/ai-engineer/verify.html",
+  "play": "courses/ai-engineer/"
+ },
+ "aie-classic-ml": {
+  "icon": "🌲",
+  "title": "Classical Machine Learning",
+  "skill": "Drew decision boundaries, clustered with k-means and tamed overfitting with regularisation",
+  "course": "AI Engineer Saga",
+  "verify": "courses/ai-engineer/verify.html",
+  "play": "courses/ai-engineer/"
+ },
+ "aie-deep": {
+  "icon": "🧠",
+  "title": "Deep Learning Foundations",
+  "skill": "Trained neurons and networks, solved XOR and read convolutional feature maps",
+  "course": "AI Engineer Saga",
+  "verify": "courses/ai-engineer/verify.html",
+  "play": "courses/ai-engineer/"
+ },
+ "aie-llm": {
+  "icon": "🔦",
+  "title": "Transformers & LLMs",
+  "skill": "Tokenised text, explored embeddings, traced attention and tuned sampling temperature",
+  "course": "AI Engineer Saga",
+  "verify": "courses/ai-engineer/verify.html",
+  "play": "courses/ai-engineer/"
+ },
+ "aie-rag": {
+  "icon": "📚",
+  "title": "Retrieval-Augmented Generation",
+  "skill": "Built a RAG pipeline, combined keyword and vector search and grounded answers in sources",
+  "course": "AI Engineer Saga",
+  "verify": "courses/ai-engineer/verify.html",
+  "play": "courses/ai-engineer/"
+ },
+ "aie-agents": {
+  "icon": "🤖",
+  "title": "AI Agents & Tool Use",
+  "skill": "Ran the ReAct loop, chose the right tools and kept a human in the loop",
+  "course": "AI Engineer Saga",
+  "verify": "courses/ai-engineer/verify.html",
+  "play": "courses/ai-engineer/"
+ },
+ "aie-efficient": {
+  "icon": "⚡",
+  "title": "Efficient Fine-Tuning & Serving",
+  "skill": "Fine-tuned with LoRA, quantised a model to fit and batched requests for throughput",
+  "course": "AI Engineer Saga",
+  "verify": "courses/ai-engineer/verify.html",
+  "play": "courses/ai-engineer/"
+ },
+ "aie-cloud": {
+  "icon": "☁️",
+  "title": "Cloud Deployment for AI",
+  "skill": "Containerised a model service, autoscaled it and rescued failing Kubernetes pods",
+  "course": "AI Engineer Saga",
+  "verify": "courses/ai-engineer/verify.html",
+  "play": "courses/ai-engineer/"
+ },
+ "aie-evals": {
+  "icon": "🛡️",
+  "title": "AI Evaluation & Safety",
+  "skill": "Balanced precision and recall, defended against prompt injection and shipped with release checks",
+  "course": "AI Engineer Saga",
+  "verify": "courses/ai-engineer/verify.html",
+  "play": "courses/ai-engineer/"
+ },
+ "aie-graduate": {
+  "icon": "🎓",
+  "title": "AI Engineer Saga Graduate",
+  "skill": "Completed all 12 worlds of the AI-engineer roadmap, from Python and maths to LLMs, RAG, agents, cloud and evals",
+  "course": "AI Engineer Saga",
+  "verify": "courses/ai-engineer/verify.html",
+  "play": "courses/ai-engineer/"
+ }
+}

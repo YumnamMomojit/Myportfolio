@@ -51,7 +51,7 @@ The Forest's mushrooms and their rule are invented for the lesson, and the game 
 **Certificates:** 15 certificates are earned automatically (12 are available now, including Manipur Heritage, Field Data Scientist and Algorithms Adventurer; the rest arrive with each island's adventure). Open them with the 🎓 button or `K`; a gold badge counts new ones. Each certificate shows the visitor's name, the skills practised, the issue date, a certificate ID and a QR code that opens its public check page. Earning 10 unlocks the Grand Certificate.
 
 Each certificate opens in a share sheet with a preview and these buttons:
-- **Post on LinkedIn**: copies a ready-made post (editable in the sheet), saves the certificate image and opens LinkedIn's post box, where the visitor attaches the image and posts.
+- **Share on LinkedIn**: copies a ready-made post ("I earned this certificate… Try for yours 👇" plus a link; editable in the sheet) and opens LinkedIn's official share box for that link. LinkedIn gives websites no way to fill in the post text (its old `?shareActive=true&text=` trick now opens an empty box for many people), so the visitor pastes the post with Ctrl+V; a **Copy post** button is there too. The link goes to [`share.php`](share.php), whose Open Graph tags make LinkedIn show the certificate's card (from `og/certs/`) under the post, so nothing needs attaching. People who open the link land on the certificate's check page. The same share link is used by the Agentic AI Saga's certificates. After adding or renaming a certificate, run `python tools/make_share_cards.py` to redraw the cards.
 - **Add to profile**: opens LinkedIn's "Add licence or certification" form, already filled in.
 - **Download image**, **Copy image** (to paste into a post) and **Copy check link**.
 - **Share…**: the phone's own share menu (with the image) where the browser supports it. The check link (also LinkedIn's "credential URL") points to [`verify.html`](verify.html). It shows the certificate itself and confirms the ID matches the name, certificate and date. The visitor reviews and saves everything on LinkedIn themselves. The certificates say clearly that they are interactive-learning awards, not accredited qualifications.
@@ -103,7 +103,7 @@ Two standalone courses in the style of Candy Crush levels, built on a shared 3D 
 - [`courses/ai-engineer/`](courses/ai-engineer/), the **AI Engineer Saga**: 39 levels in 12 worlds of the AI-engineer roadmap (Python, maths, classical ML, deep learning, LLMs, RAG, agents, serving, cloud and evals).
 - [`courses/agentic-ai/`](courses/agentic-ai/), the **Agentic AI Saga**: 40 chapters in 10 parts, from what an agent is to shipping one. Each part earns a certificate, and all ten unlock a final project that is checked automatically on GitHub and earns the Certified Agentic AI Engineer certificate.
 
-See [`courses/README.md`](courses/README.md).
+Learners can optionally sign in so their progress follows them to any device; that part runs on PHP and MySQL in [`api/`](api/) (see [Accounts](courses/README.md#accounts) for setup). See [`courses/README.md`](courses/README.md).
 
 ## Run locally
 

@@ -73,7 +73,7 @@ const pubLink = (p) => (p.url ? extLink(p.url, 'View') : `<span class="tag">${es
 export const COURSES = [
   {
     id: 'ai-engineer', name: 'AI Engineer Saga', icon: '🍬', color: '#f5b301', url: './courses/ai-engineer/',
-    blurb: 'A playable AI-engineer course: 39 gold-and-green 3D levels across 12 worlds, from Python and linear algebra to RAG, agents, Kubernetes and evals.',
+    blurb: 'A playable AI-engineer course: 39 gold-and-green 3D levels across 12 worlds, from Python and linear algebra to RAG, agents, Kubernetes and evals, with a certificate for every world.',
     how: 'Each level turns one idea into a small puzzle: earn ★★★ by finishing within par, unlock the next level on the saga map, and see the real code behind what you just did.',
   },
   {

@@ -54,9 +54,11 @@ export class Stage {
     const { target, w, h, yaw, pitch } = this.frameOpts;
     const W = this.canvas.clientWidth || innerWidth;
     const H = this.canvas.clientHeight || innerHeight;
+    const left = this.insets.left || 0, right = this.insets.right || 0;
     const availH = Math.max(H - this.insets.top - this.insets.bottom, H * 0.35);
+    const availW = Math.max(W - left - right, W * 0.35);
     const t = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
-    const dist = Math.max(h / (2 * t * (availH / H)), w / (2 * t * (W / H))) * 1.08;
+    const dist = Math.max(h / (2 * t * (availH / H)), w / (2 * t * (availW / H))) * 1.08;
     this.dist = dist;
     const tgt = new THREE.Vector3(...target);
     this.target = tgt;
@@ -65,9 +67,9 @@ export class Stage {
     this.camera.position.set(tgt.x + Math.sin(y) * Math.cos(p) * dist, tgt.y + Math.sin(p) * dist, tgt.z + Math.cos(y) * Math.cos(p) * dist);
     this.camera.lookAt(tgt);
     this.camera.aspect = W / H;
-    // Shift the picture so the framed region sits between the HUD and the dock.
+    // Shift the picture so the framed region sits between the HUD and the dock (and beside a side panel).
     const shift = (this.insets.bottom - this.insets.top) / 2;
-    this.camera.setViewOffset(W, H, 0, shift, W, H);
+    this.camera.setViewOffset(W, H, (right - left) / 2, shift, W, H);
     this.camera.updateProjectionMatrix();
   }
 

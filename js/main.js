@@ -13,7 +13,7 @@ import { ARENA } from './arena.js';
 import { ISLANDS, checkRiddle, RIDDLE_TEXT } from './archipelago.js';
 import { createIslandManager } from './islands/manager.js';
 import { createDog } from './dog.js';
-import { CERTS, GRAND_NEEDS, checkCerts, certById, certCode, certPostText, linkedInAddURL, verifyURL, certsPanelHTML } from './certs.js';
+import { CERTS, GRAND_NEEDS, checkCerts, certById, certCode, certPostText, certPostTextX, linkedInAddURL, verifyURL, shareURL, certsPanelHTML } from './certs.js';
 import { esc } from './utils.js';
 import * as UI from './ui.js';
 
@@ -510,7 +510,9 @@ async function openCertificate(id) {
     title: `${cert.icon} ${cert.title}`,
     alt: `${cert.title} certificate awarded to ${name}`,
     filename: `Cloud-Island-${cert.title.replace(/\W+/g, '-')}-${name.replace(/\s+/g, '-')}.png`,
-    text: certPostText(cert, url),
+    text: certPostText(cert, shareURL(name, id, date)),
+    xText: certPostTextX(cert, shareURL(name, id, date)),
+    linkCard: true,
     intro: `<p class="lead">Issued to <b>${esc(name)}</b> on ${date} · certificate ID <code>${code}</code></p>
       <p class="muted">Skills: ${cert.skills.map(esc).join(' · ')}</p>`,
     extra: `<a class="btn li" href="${esc(linkedInAddURL(name, cert, date))}" target="_blank" rel="noopener"><b class="li-mark">in</b> Add to profile</a>
@@ -523,7 +525,7 @@ async function openCertificate(id) {
 }
 // a small thank-you the first time someone shares
 function sharedOnce(kind) {
-  if (!['linkedin', 'native'].includes(kind) || state.shared) return;
+  if (!['linkedin', 'x', 'native'].includes(kind) || state.shared) return;
   state.shared = true;
   reward(50, player.pos.clone().setY(player.pos.y + 2.4), '📣 Thanks for sharing! +50');
 }

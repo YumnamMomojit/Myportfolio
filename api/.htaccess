@@ -1,0 +1,5 @@
+# Only index.php answers requests; the helpers, the schema and any stray files stay private.
+<FilesMatch "^(?!index\.php$).+">
+  Require all denied
+</FilesMatch>
+Options -Indexes

@@ -4,6 +4,7 @@
 // The certificate image itself is drawn by cert-image.js, loaded only when you open one.
 import { esc } from './utils.js';
 import { cyrb53 } from './hash.js';
+import { linkedInText, xText } from './social.js';
 
 export const GRAND_NEEDS = 10;
 const done = (s, ...ids) => ids.every((id) => s.done.includes(id));
@@ -80,6 +81,13 @@ export function verifyURL(name, id, date) {
   u.search = new URLSearchParams({ n: name, c: id, d: date, k: certCode(name, id, date) }).toString();
   return u.href;
 }
+// The link to share in a post: share.php gives LinkedIn the certificate's card (image + link)
+// and sends people on to the check page.
+export function shareURL(name, id, date) {
+  const u = new URL('share.php', location.href);
+  u.search = new URLSearchParams({ c: id, n: name, d: date, k: certCode(name, id, date) }).toString();
+  return u.href;
+}
 // LinkedIn's "Add licence or certification" form, pre-filled
 export function linkedInAddURL(name, cert, date) {
   const [y, m] = date.split('-');
@@ -93,17 +101,16 @@ export function linkedInAddURL(name, cert, date) {
     certId: certCode(name, cert.id, date),
   })}`;
 }
-// A ready-made LinkedIn post celebrating the certificate (the earner can edit it)
-export function certPostText(cert, url) {
-  const tags = ['CloudIsland', ...cert.tags, 'LifelongLearning'].map((t) => `#${t}`).join(' ');
-  return `🎓 I just earned the “${cert.title}” certificate on Cloud Island, an interactive 3D learning world created by Yumnam Momojit Singh.
-
-What I practised: ${cert.skills.join(' · ')}
-
-🔗 Check it, or earn your own: ${url}
-
-${tags}`;
-}
+// A ready-made LinkedIn post celebrating the certificate (the earner can edit it).
+// url is the share link: LinkedIn turns it into the certificate's card under the post.
+export const certPostText = (cert, url) => linkedInText({
+  title: cert.title,
+  about: `From Cloud Island, a free interactive 3D learning world by Yumnam Momojit Singh. What I practised: ${cert.skills.join(' · ')}.`,
+  url,
+  tags: ['CloudIsland', ...cert.tags, 'LifelongLearning'],
+});
+// The shorter post for X
+export const certPostTextX = (cert, url) => xText({ title: cert.title, where: 'on Cloud Island', url, tags: ['CloudIsland', ...cert.tags] });
 
 // ---------------------------------------------------------------- panel
 

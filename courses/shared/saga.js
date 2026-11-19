@@ -3,16 +3,22 @@
 import * as THREE from 'three';
 import { Sound } from '../../js/audio.js';
 import { createProgress } from './progress.js';
+import { createAccount } from './account.js';
 import { Stage } from './stage.js';
 import { SagaMap } from './map.js';
+import { Theatre, titleScene } from './lesson.js';
 import { esc } from './kit.js';
 
 const CONFETTI = [0xffd54f, 0xf5b301, 0x3ddc84, 0x1fa45c, 0xfffdf3];
 
-// cfg: { worlds, levels, storageKey, title, about, loadEngine(name),
+// cfg: { worlds, levels, storageKey, courseId (for accounts), title, about, loadEngine(name),
 //        levelWord, ideaTag, hudButtons: [{ icon, title, onClick }], actions: { name: fn },
+//        lessons: { [level id]: { steps: [{ title, text, terms?, example?, code?, scene? }], check?: { q, options, answer, why } } },
+//        howTo: { [engine]: [how-to-play lines] },
 //        afterWin({ index, level, stars, before }) → extra HTML for the result popup,
 //        finished({ total, max }) → HTML shown after the last level }
+// Every level opens with its lesson: explanation steps beside an animated 3D diagram, how the
+// challenge works, and a quick check. Then the challenge itself starts.
 export function startSaga(cfg) {
 const WORLDS = cfg.worlds;
 const LEVELS = cfg.levels;
@@ -43,7 +49,7 @@ map.starsOf = (i) => progress.stars(LEVELS[i].id);
 map.onSelect = (i) => {
   sound.click();
   hideTip();
-  if (unlocked(i)) openLevelCard(i);
+  if (unlocked(i)) openLesson(i);
   else toast(`🔒 Finish ${WORD.toLowerCase()} ${i} first to unlock ${WORD.toLowerCase()} ${i + 1}.`, 'bad');
 };
 map.onWorld = (w) => {
@@ -56,8 +62,15 @@ let run = null;
 const MAX_STARS = LEVELS.length * 3;
 $('max-stars').textContent = `/${MAX_STARS}`;
 
+// optional sign-in: progress then follows the learner to any device
+const account = createAccount({
+  course: cfg.courseId,
+  progress,
+  ui: { toast, showModal, closeModal, refresh: () => { map.refresh(); updateTotal(); } },
+});
+
 function unlocked(i) {
-  return progress.teacher || i === 0 || progress.stars(LEVELS[i - 1].id) > 0;
+  return (progress.teacher && account.canTeach) || i === 0 || progress.stars(LEVELS[i - 1].id) > 0;
 }
 
 // ───────────────────────────── toasts and modals
@@ -105,6 +118,7 @@ const actions = {
   map: () => exitLevel(),
   resume: () => closeModal(),
   restart: () => startLevel(run.i),
+  lesson: () => reviewLesson(),
   more: () => {
     run.moves += 5;
     run.extraUsed = true;
@@ -118,7 +132,11 @@ const actions = {
     sound.muted = !progress.sound;
     b.setAttribute('aria-checked', progress.sound);
   },
+  account: () => account.open(),
+  'acct-tab': (b) => account.tab(b.dataset.tab),
+  'acct-logout': () => account.logout(),
   teacher: (b) => {
+    if (!account.canTeach) return;
     progress.teacher = !progress.teacher;
     b.setAttribute('aria-checked', progress.teacher);
     map.refresh();
@@ -139,6 +157,13 @@ const actions = {
 };
 
 addEventListener('keydown', (e) => {
+  if (mode === 'lesson' && modal.classList.contains('hidden')) {
+    if (e.target.closest?.('input, textarea')) return;
+    if (e.key === 'Escape') closeLesson();
+    else if (e.key === 'ArrowRight') lessonEl.querySelector('[data-lact="next"]')?.click();
+    else if (e.key === 'ArrowLeft') lessonEl.querySelector('[data-lact="back"]:not(:disabled)')?.click();
+    return;
+  }
   if (e.key === 'Escape') {
     if (!modal.classList.contains('hidden')) actions.close();
     else if (mode === 'level' && !run?.over) openPause();
@@ -151,25 +176,210 @@ function starsHtml(n, animate = false) {
   return `<div class="big-stars" aria-label="${n} of 3 stars">${[0, 1, 2].map((k) => `<span class="${!animate && k < n ? 'on' : ''}">★</span>`).join('')}</div>`;
 }
 
-function openLevelCard(i) {
+// ───────────────────────────── the lesson before each level
+const LESSONS = cfg.lessons || {};
+const HOW = cfg.howTo || {};
+const GENERIC_HOW = [
+  'Use the buttons in the dock at the bottom of the screen, or click things in the 3D scene.',
+  'The bubble at the top left counts your moves. Reach the goal before they run out, and use fewer moves for more stars.',
+  'Stuck? Press 💡 (or H) for a hint, or 📖 to come back to this lesson.',
+];
+const lessonEl = document.createElement('aside');
+lessonEl.className = 'lesson hidden';
+lessonEl.setAttribute('aria-label', 'Lesson');
+const captionEl = document.createElement('div');
+captionEl.className = 'lesson-caption hidden';
+captionEl.setAttribute('aria-live', 'polite');
+document.body.append(captionEl, lessonEl);
+const theatre = new Theatre(stage, say);
+let lesson = null; // { i, level, world, steps, k, seen, answer, sceneOf }
+
+function lessonSteps(level, world) {
+  const data = LESSONS[level.id] || {};
+  const learn = data.steps?.length ? data.steps : [{ title: 'The idea', text: `<p>${level.concept}</p>` }];
+  const steps = learn.map((s, k) => ({ kind: 'learn', ...s, scene: s.scene || (k === 0 ? titleScene(world, level) : null) }));
+  steps.push({ kind: 'how' });
+  if (data.check) steps.push({ kind: 'check', ...data.check });
+  return steps;
+}
+
+function openLesson(i, k = 0) {
+  closeModal();
+  hideTip();
   const level = LEVELS[i];
   const world = WORLDS[level.world];
-  const facts = [];
-  if (level.boss) facts.push('<span class="fact">👑 Boss level</span>');
-  if (level.moves) facts.push(`<span class="fact">👣 ${level.moves} moves</span>`);
-  if (level.lab) facts.push('<span class="fact">🧪 Hands-on lab</span>');
-  showModal(`
-    <button class="close-x" data-act="close" aria-label="Close">✕</button>
-    <div class="ribbon ${level.boss ? 'boss' : ''}">${WORD} ${i + 1}</div>
-    <div class="eyebrow">${world.emoji} ${esc(world.name)} · ${esc(world.tagline)}</div>
-    <h2>${esc(level.title)}</h2>
-    ${starsHtml(progress.stars(level.id))}
-    <div class="idea"><div class="tag">${IDEA}</div><p>${level.concept}</p></div>
-    <h3>🎯 Your goal</h3><p>${level.goal}</p>
-    <div class="facts">${facts.join('')}</div>
-    <div class="actions"><button class="candy-btn green big" data-act="play" data-i="${i}" data-focus>▶ Play</button></div>
-  `, () => {});
+  const steps = lessonSteps(level, world);
+  lesson = { i, level, world, steps, k: 0, seen: 0, answer: null, sceneOf: -1 };
+  mode = 'lesson';
+  map.active = false;
+  stage.active = true;
+  stage.begin(world);
+  $('map-hud').classList.add('hidden');
+  $('world-chip').classList.add('hidden');
+  lessonEl.classList.remove('hidden');
+  showStep(Math.min(k, steps.length - 1));
+  sound.zone();
 }
+
+function showStep(k) {
+  const L = lesson;
+  L.k = k;
+  L.seen = Math.max(L.seen, k);
+  const s = L.steps[k];
+  // a step without its own scene keeps the diagram of the step before it
+  let from = k;
+  while (from > 0 && !L.steps[from].scene) from--;
+  if (from !== L.sceneOf) {
+    L.sceneOf = from;
+    theatre.show(L.steps[from].scene);
+  }
+  const learnCount = L.steps.filter((x) => x.kind === 'learn').length;
+  const narrated = theatre.beats?.some((b) => b.say);
+  const last = k === L.steps.length - 1;
+  const locked = s.kind === 'check' && L.answer == null;
+  const dot = (st, j) => (st.kind === 'how' ? '🎮' : st.kind === 'check' ? '✅' : j + 1);
+  const name = (st, j) => (st.kind === 'how' ? 'How the challenge works' : st.kind === 'check' ? 'Quick check' : `Learn step ${j + 1}: ${st.title}`);
+  const done = progress.stars(L.level.id) > 0 || (progress.get('lessons') || {})[L.level.id];
+  let body = '';
+  if (s.kind === 'learn') {
+    body = `
+      <div class="step-kicker">📖 Learn · step ${k + 1} of ${learnCount}</div>
+      <h3>${esc(s.title)}</h3>
+      ${s.text}
+      ${s.terms ? `<dl class="terms">${s.terms.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join('')}</dl>` : ''}
+      ${s.example ? `<div class="idea example"><div class="tag">🔎 Example</div>${s.example}</div>` : ''}
+      ${s.code ? `<pre class="code">${esc(s.code)}</pre>` : ''}
+      ${narrated ? '<p class="watch">👀 Watch the 3D diagram: the captions explain each move. ↻ replays it.</p>' : ''}`;
+  } else if (s.kind === 'how') {
+    const level = L.level;
+    const facts = [];
+    if (level.boss) facts.push('<span class="fact">👑 Boss: a final test</span>');
+    if (level.moves) facts.push(`<span class="fact">👣 ${level.moves} moves</span>`);
+    if (level.lab) facts.push('<span class="fact">🧪 Hands-on lab after</span>');
+    const how = HOW[level.engine] || GENERIC_HOW;
+    body = `
+      <div class="step-kicker">🎮 How the challenge works</div>
+      <h3>🎯 Your goal</h3><p>${level.goal}</p>
+      <h3>🕹 How to play</h3><ul class="how">${how.map((x) => `<li>${x}</li>`).join('')}</ul>
+      ${facts.length ? `<div class="facts">${facts.join('')}</div>` : ''}
+      ${level.hints?.[0] ? `<div class="idea"><div class="tag">💡 Tip before you start</div><p>${level.hints[0]}</p></div>` : ''}
+      <p class="watch">You can reopen this lesson any time during the challenge with 📖.</p>`;
+  } else {
+    const a = L.answer;
+    const right = a === s.answer;
+    body = `
+      <div class="step-kicker">✅ Quick check · no stars at stake</div>
+      <p class="q">${s.q}</p>
+      <div class="choices">${s.options.map((o, j) => `<button class="choice ${a == null ? '' : j === s.answer ? 'right' : j === a ? 'wrong' : ''}" data-lact="answer" data-j="${j}" ${a == null ? '' : 'disabled'}>${o}</button>`).join('')}</div>
+      ${a == null ? '<p class="watch">Pick an answer to unlock the challenge.</p>' : `
+        <div class="idea ${right ? 'good' : 'bad'}"><div class="tag">${right ? '✔ That’s it!' : '✘ Not quite'}</div><p>${s.why}</p></div>
+        ${right ? '' : '<p><button class="candy-btn small ghost" data-lact="go" data-k="0">📖 Review the lesson</button> <button class="candy-btn small ghost" data-lact="retry">↺ Try the question again</button></p>'}`}`;
+  }
+  lessonEl.innerHTML = `
+    <div class="lesson-top">
+      <button class="close-x" data-lact="close" aria-label="Back to the map">✕</button>
+      <div class="eyebrow">${L.level.boss ? '👑 ' : ''}${WORD} ${L.i + 1} · ${L.world.emoji} ${esc(L.world.name)}${progress.stars(L.level.id) ? ` · best <span class="best">${'★'.repeat(progress.stars(L.level.id))}</span>` : ''}</div>
+      <h2>${esc(L.level.title)}</h2>
+      <ol class="lesson-dots">
+        ${L.steps.map((st, j) => `<li class="${j === k ? 'on' : j <= L.seen ? 'done' : ''}"><button data-lact="go" data-k="${j}" ${j > L.seen && !done ? 'disabled' : ''} title="${esc(name(st, j))}" aria-label="${esc(name(st, j))}">${dot(st, j)}</button></li>`).join('')}
+        <li class="flag"><button data-lact="start" ${done || (last && !locked) ? '' : 'disabled'} title="The challenge" aria-label="Start the challenge">🏁</button></li>
+      </ol>
+    </div>
+    <div class="lesson-body">${body}</div>
+    <div class="lesson-nav">
+      <button class="candy-btn ghost" data-lact="back" ${k === 0 ? 'disabled' : ''}>◀ Back</button>
+      ${narrated ? '<button class="candy-btn ghost" data-lact="replay" title="Replay the animation" aria-label="Replay the animation">↻</button>' : ''}
+      <span class="grow"></span>
+      ${done && !last ? '<button class="skip" data-lact="start">Skip to the challenge</button>' : ''}
+      ${last
+        ? `<button class="candy-btn green" data-lact="start" ${locked ? 'disabled' : ''}>▶ Start the challenge</button>`
+        : '<button class="candy-btn green" data-lact="next">Next ▶</button>'}
+    </div>`;
+  lessonEl.querySelector('.lesson-body').scrollTop = 0;
+  layoutLesson();
+}
+
+const lessonActs = {
+  close: () => closeLesson(),
+  next: () => showStep(Math.min(lesson.k + 1, lesson.steps.length - 1)),
+  back: () => showStep(Math.max(lesson.k - 1, 0)),
+  go: (b) => showStep(+b.dataset.k),
+  replay: () => theatre.replay(),
+  answer: (b) => {
+    const s = lesson.steps[lesson.k];
+    lesson.answer = +b.dataset.j;
+    if (lesson.answer === s.answer) { sound.collect(); } else sound.thud();
+    showStep(lesson.k);
+  },
+  retry: () => { lesson.answer = null; showStep(lesson.k); },
+  start: () => {
+    const { i, level } = lesson;
+    const seen = progress.get('lessons') || {};
+    if (!seen[level.id]) progress.set('lessons', { ...seen, [level.id]: 1 });
+    startLevel(i);
+  },
+};
+lessonEl.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-lact]');
+  if (!b || b.disabled || !lesson) return;
+  sound.click();
+  lessonActs[b.dataset.lact]?.(b);
+});
+
+// the caption bubble over the 3D diagram
+function say(text) {
+  if (!text || mode !== 'lesson') {
+    captionEl.classList.add('hidden');
+    return;
+  }
+  captionEl.innerHTML = `<div>${text}</div>`;
+  captionEl.classList.remove('hidden');
+}
+
+function hideLesson() {
+  lessonEl.classList.add('hidden');
+  captionEl.classList.add('hidden');
+  theatre.dispose();
+  lesson = null;
+}
+
+function closeLesson() {
+  const i = lesson.i;
+  hideLesson();
+  stage.active = false;
+  mode = 'map';
+  map.active = true;
+  $('map-hud').classList.remove('hidden');
+  $('world-chip').classList.remove('hidden');
+  map.refresh();
+  map.focus(i);
+}
+
+// from inside a level back to its lesson
+function reviewLesson() {
+  if (!run) return;
+  const i = run.i;
+  closeModal();
+  run.engine?.dispose?.();
+  run = null;
+  $('level-hud').classList.add('hidden');
+  dock.classList.add('hidden');
+  statusEl.classList.add('hidden');
+  openLesson(i);
+}
+
+// keep the diagram beside the panel (wide screens) or above it (phones)
+function layoutLesson() {
+  if (mode !== 'lesson') return;
+  const r = lessonEl.getBoundingClientRect();
+  const side = r.left > innerWidth * 0.4;
+  const capH = captionEl.classList.contains('hidden') ? 0 : captionEl.getBoundingClientRect().height;
+  const top = Math.max(60, capH + 28);
+  stage.insets = side ? { top, bottom: 24, left: 0, right: innerWidth - r.left + 12 } : { top, bottom: innerHeight - r.top + 8, left: 0, right: 0 };
+  captionEl.style.right = side ? `${innerWidth - r.left + 16}px` : '';
+  stage.applyFrame();
+}
+new ResizeObserver(layoutLesson).observe(lessonEl);
 
 // ───────────────────────────── the level HUD and dock
 function refreshHud() {
@@ -321,6 +531,7 @@ const ctx = {
 
 async function startLevel(i) {
   closeModal();
+  if (lesson) hideLesson();
   const level = LEVELS[i];
   const world = WORLDS[level.world];
   let mod;
@@ -376,10 +587,10 @@ function exitLevel(nextIndex = null) {
   $('world-chip').classList.remove('hidden');
   map.refresh();
   updateTotal();
-  if (prev?.newlyUnlocked != null) map.hopTo(prev.newlyUnlocked).then(() => nextIndex != null && openLevelCard(nextIndex));
+  if (prev?.newlyUnlocked != null) map.hopTo(prev.newlyUnlocked).then(() => nextIndex != null && mode === 'map' && openLesson(nextIndex));
   else {
     map.focus(nextIndex ?? prev?.i ?? 0);
-    if (nextIndex != null && nextIndex < LEVELS.length) openLevelCard(nextIndex);
+    if (nextIndex != null && nextIndex < LEVELS.length) openLesson(nextIndex);
   }
   run = null;
 }
@@ -444,6 +655,7 @@ function finishFail(reason, kind) {
     ${hint ? `<div class="idea"><div class="tag">💡 Hint</div><p>${hint}</p></div>` : ''}
     <div class="actions">
       <button class="candy-btn ghost" data-act="map">🗺 Map</button>
+      <button class="candy-btn ghost" data-act="lesson">📖 Review lesson</button>
       ${canBuy ? '<button class="candy-btn orange" data-act="more">+5 moves (max ★)</button>' : ''}
       <button class="candy-btn green" data-act="restart" data-focus>↻ Try again</button>
     </div>
@@ -459,6 +671,7 @@ function openPause() {
     <div class="settings-row"><span>Sound</span><button class="switch" role="switch" aria-checked="${progress.sound}" data-act="sound" aria-label="Sound"></button></div>
     <div class="actions">
       <button class="candy-btn ghost" data-act="map">🗺 Exit to map</button>
+      <button class="candy-btn ghost" data-act="lesson">📖 Review lesson</button>
       <button class="candy-btn blue" data-act="restart">↻ Restart</button>
       <button class="candy-btn green" data-act="resume" data-focus>▶ Resume</button>
     </div>
@@ -473,6 +686,15 @@ function showHint() {
 }
 
 $('btn-hint').addEventListener('click', () => { sound.click(); showHint(); });
+{
+  const b = document.createElement('button');
+  b.className = 'round-btn';
+  b.title = 'Review the lesson';
+  b.setAttribute('aria-label', 'Review the lesson');
+  b.textContent = '📖';
+  b.addEventListener('click', () => { sound.click(); if (run && modal.classList.contains('hidden')) reviewLesson(); });
+  $('btn-hint').before(b);
+}
 $('btn-pause').addEventListener('click', () => { sound.click(); if (run && !run.over) openPause(); });
 $('btn-settings').addEventListener('click', () => {
   sound.click();
@@ -480,8 +702,9 @@ $('btn-settings').addEventListener('click', () => {
     <button class="close-x" data-act="close" aria-label="Close">✕</button>
     <div class="ribbon">Settings</div>
     <div class="settings-row"><span>Sound</span><button class="switch" role="switch" aria-checked="${progress.sound}" data-act="sound" aria-label="Sound"></button></div>
-    <div class="settings-row"><span>Teacher mode<small>Unlock every ${WORD.toLowerCase()}, for demos and classes</small></span><button class="switch" role="switch" aria-checked="${progress.teacher}" data-act="teacher" aria-label="Teacher mode"></button></div>
-    <div class="settings-row"><span>Reset progress<small>Clears what this course saved in this browser</small></span><button class="candy-btn small ghost" data-act="reset">Reset</button></div>
+    ${account.available ? `<div class="settings-row"><span>Account<small>${account.learner ? `Signed in as ${esc(account.learner.name)}` : 'Sign in to save your progress to any device'}</small></span><button class="candy-btn small ghost" data-act="account">${account.learner ? 'Manage' : 'Sign in'}</button></div>` : ''}
+    ${account.canTeach ? `<div class="settings-row"><span>Teacher mode<small>Unlock every ${WORD.toLowerCase()}, for demos and classes</small></span><button class="switch" role="switch" aria-checked="${progress.teacher}" data-act="teacher" aria-label="Teacher mode"></button></div>` : ''}
+    <div class="settings-row"><span>Reset progress<small>${account.learner ? 'Clears this course’s stars here and in your account' : 'Clears what this course saved in this browser'}</small></span><button class="candy-btn small ghost" data-act="reset">Reset</button></div>
     <p><small>${cfg.about || ''}</small></p>
   `, () => {});
 });
@@ -514,6 +737,7 @@ function resize() {
   renderer.setSize(innerWidth, innerHeight, false);
   map.resize();
   layout();
+  layoutLesson();
 }
 addEventListener('resize', resize);
 
@@ -533,8 +757,11 @@ function loop(t) {
     renderer.render(map.scene, map.camera);
   } else {
     stage.update(dt);
-    run?.engine?.update?.(dt);
-    checkMoves();
+    if (mode === 'lesson') theatre.update(dt);
+    else {
+      run?.engine?.update?.(dt);
+      checkMoves();
+    }
     renderer.render(stage.scene, stage.camera);
   }
 }
@@ -548,6 +775,12 @@ async function boot() {
   } catch {
     /* fall back to system fonts */
   }
+  // the account chip (hidden until the accounts API answers)
+  const acct = document.createElement('button');
+  acct.id = 'btn-account';
+  acct.className = 'pill account-pill hidden';
+  acct.addEventListener('click', () => { sound.click(); account.open(); });
+  $('total-stars').closest('.pill').before(acct);
   for (const b of cfg.hudButtons || []) {
     const el = document.createElement('button');
     el.className = 'round-btn';
@@ -573,17 +806,18 @@ async function boot() {
   // ?debug exposes a hook for testing levels from the console
   // (and keeps the game running in hidden test panes, where requestAnimationFrame is throttled)
   if (new URLSearchParams(location.search).has('debug')) {
-    window.saga = { start: startLevel, ctx, get run() { return run; } };
+    window.saga = { start: startLevel, lesson: openLesson, theatre, ctx, get run() { return run; } };
     setInterval(() => loop(performance.now()), 16);
   }
   const m = /^#level-(\d+)$/.exec(location.hash);
-  if (m && LEVELS[m[1] - 1] && unlocked(m[1] - 1)) { map.focus(m[1] - 1, false); openLevelCard(m[1] - 1); }
+  if (m && LEVELS[m[1] - 1] && unlocked(m[1] - 1)) { map.focus(m[1] - 1, false); openLesson(m[1] - 1); }
   cfg.onReady?.(api);
+  account.init();
 }
 
 // What a course can use for its own popups and saved data.
 const api = {
-  showModal, closeModal, toast, progress, sound, unlocked,
+  showModal, closeModal, toast, progress, sound, unlocked, account,
   levels: LEVELS, worlds: WORLDS,
   refresh() { map.refresh(); updateTotal(); },
   get inLevel() { return mode === 'level'; },

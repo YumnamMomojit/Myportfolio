@@ -25,3 +25,6 @@ AddType text/javascript .js .mjs
 # Git deployment copies the repository's .git folder into public_html — hide it
 RedirectMatch 404 /\.git
 RedirectMatch 404 /README\.md$
+
+# Developer tools (the share-card generator) are not part of the site
+RedirectMatch 404 /tools/
