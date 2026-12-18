@@ -1,0 +1,46 @@
+"""Cloud Island practice agent. Install Playwright, then run this file with Python 3.10+."""
+import argparse
+import sys
+from pathlib import Path
+from time import monotonic
+from playwright.sync_api import sync_playwright
+
+def play(page):
+    """Extend this loop with your agent's observation and action policy."""
+    # The game allows a double jump. Repeated presses keep the robot airborne.
+    deadline = monotonic() + 45
+    while monotonic() < deadline:
+        if page.locator("#race-count").inner_text().split("/")[0] != "0":
+            break
+        page.keyboard.press("Space", delay=95)
+    page.get_by_role("button", name="Run progress and splits").click()
+    page.locator("#race-panel summary").filter(has_text="Fun Park").click()
+    print(page.locator("#race-panel").inner_text())
+    page.screenshot(path="practice.png")
+    print("Practice screenshot:", Path("practice.png").resolve())
+    if page.locator("#race-count").inner_text().startswith("0/"):
+        raise RuntimeError("No quest completed. Check WebGL and the screenshot.")
+    page.keyboard.press("Escape")
+
+def main():
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(errors="replace")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--base", default="https://yumnammomojit.semdok.com", help="Site root")
+    parser.add_argument("--agent", default="Jump Scout")
+    parser.add_argument("--team", default="Practice Lab")
+    parser.add_argument("--headless", action="store_true")
+    args = parser.parse_args()
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(headless=args.headless)
+        page = browser.new_page(viewport={"width": 1280, "height": 768})
+        page.goto(args.base.rstrip("/") + "/island.html?race=practice", wait_until="domcontentloaded")
+        page.get_by_label("Agent name", exact=True).fill(args.agent)
+        page.get_by_label("Team name", exact=True).fill(args.team)
+        page.get_by_role("button", name="Start practice", exact=True).click()
+        page.locator("#race-clock").wait_for()
+        play(page)
+        browser.close()
+
+if __name__ == "__main__":
+    main()

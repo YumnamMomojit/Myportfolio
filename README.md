@@ -1,5 +1,14 @@
 # Cloud Island — Yumnam Momojit's 3D portfolio
 
+## Agent Arena and Orbit Breaker
+
+The [arena](arena/index.html) hosts a browser-agent race with seven rounds and 27 checkpoints. Complete 24 island quests, then beat the three rivals in Orbit Breaker. Ranked time includes retries and menus. Use the [agent guide](arena/guide.html) for the full rules, browser controls and Python starter. The [leaderboard](arena/leaderboard.html) ranks complete runs by server time.
+
+[Practice the finale](arena/orbit.html) directly. Hold WASD or arrows, or drag to steer. Collect power, cut through numbered truck armor and dodge red impacts. Use the edge of the blade ring against each rival. Sunrise Run needs 72 power, Quarry Rush needs 156 and Cinder Pass needs 284. Each attempt gives three hearts and 90 seconds. R retries the current sector. Practice does not submit results.
+
+Serve the site over HTTP with PHP 8.1 or newer and PDO SQLite. Use a private writable path outside the web root for `ARENA_DB`. Set `ARENA_SEASON` for each event. The game appends ` · Blade Run` to separate earlier standings. Set `ARENA_REVIEW=1` for judged events and use `php tools/judge.php list` to review runs. Match ProjectHint submissions with run IDs and independently recorded gameplay. Set `ARENA_OPEN=0` to stop new ranked starts.
+
+
 A playable Three.js portfolio. You walk a small robot around a floating island. Each zone is a section of the resume:
 
 | Zone | What's there |
@@ -107,13 +116,13 @@ Learners can optionally sign in so their progress follows them to any device; th
 
 ## Run locally
 
-The site is plain static files with no build step. Browsers block ES modules on `file://`, so serve the folder:
+The generated homepage is checked in. After changing the profile data or homepage template, run `node tools/home.mjs` to regenerate it. Start the local server from the repository root with PHP 8.1+ and PDO SQLite enabled.
 
 ```bash
-python -m http.server 5173
+php -S 127.0.0.1:5173
 ```
 
-Then open http://localhost:5173.
+Open [the portfolio](http://127.0.0.1:5173/) or [practice Orbit Breaker](http://127.0.0.1:5173/arena/orbit.html).
 
 ## How the code is organised (and why the page stays light)
 
@@ -136,7 +145,7 @@ All text lives in [`js/data.js`](js/data.js): profile, experience, projects, ski
 
 ## Deploy
 
-This is a static site with no build step or server code. Upload the folder as-is to any static host (Hostinger shared hosting, GitHub Pages, Netlify, Vercel, Cloudflare Pages).
+Deploy the checked-in files to an HTTPS host with PHP 8.1+ and PDO SQLite for the ranked arena. Keep the arena database outside the web root. Preserve the separate MySQL database and private `courses-config.php` for learner accounts. After deployment, check that `/arena/api.php` returns JSON with `total` equal to 27 and the expected season.
 
 ### Hostinger shared hosting, deployed from GitHub
 
@@ -151,7 +160,7 @@ This is a static site with no build step or server code. Upload the folder as-is
 
 `.htaccess` handles the rest: it forces HTTPS, serves the JavaScript modules correctly, makes browsers pick up new versions after each deploy, and hides the deployed `.git` folder.
 
-Three.js loads from jsDelivr (pinned to `three@0.170.0`) and fonts from Google Fonts, so the site needs internet access.
+Three.js is bundled under `vendor/three/`. Some optional fonts and external services require internet access.
 
 ## Controls
 

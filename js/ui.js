@@ -91,6 +91,7 @@ function linksRow() {
     ${extLink(L.linkedin, 'LinkedIn')}
     ${extLink(L.github, 'GitHub')}
     ${extLink(L.stackoverflow, 'Stack Overflow')}
+    ${extLink(L.scholar, 'Google Scholar')}
   </div>`;
 }
 
@@ -210,6 +211,7 @@ export function panelContent(id, state) {
     return {
       kicker: 'Research Library', title: 'Publications & Theses', color: '#c084fc',
       html: `<h3>Publications</h3>
+        <div class="link-row">${extLink(PROFILE.links.scholar, 'Google Scholar Profile', 'btn small primary')}</div>
         <div class="cards">${PUBLICATIONS.map((p) => `<div class="card"><h4>${esc(p.title)}</h4><p>${esc(p.venue)}</p>${pubLink(p)}</div>`).join('')}</div>
         <h3>Theses</h3>
         <div class="cards">${THESES.map((t) => `<div class="card"><h4>${esc(t.title)}</h4><span class="tag">Thesis</span></div>`).join('')}</div>`,
@@ -225,6 +227,7 @@ export function panelContent(id, state) {
           <a class="contact" href="${esc(L.linkedin)}" target="_blank" rel="noopener noreferrer"><span>in</span><div><b>LinkedIn</b><small>yumnam-momojit-singh</small></div></a>
           <a class="contact" href="${esc(L.github)}" target="_blank" rel="noopener noreferrer"><span>⌥</span><div><b>GitHub</b><small>@YumnamMomojit</small></div></a>
           <a class="contact" href="${esc(L.stackoverflow)}" target="_blank" rel="noopener noreferrer"><span>⧉</span><div><b>Stack Overflow</b><small>yumnam-momojit</small></div></a>
+          <a class="contact" href="${esc(L.scholar)}" target="_blank" rel="noopener noreferrer"><span>🎓</span><div><b>Google Scholar</b><small>WPTfwZcAAAAJ</small></div></a>
         </div>
         <h3>Services</h3>
         ${chips(PROFILE.services, '#f87171')}

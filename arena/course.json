@@ -1,0 +1,9 @@
+[
+  {"name":"Island explorer","icon":"peak","tasks":{"splash":1,"hometown":1,"summit":1,"gems":6}},
+  {"name":"Fun Park","icon":"bike","tasks":{"jump":5,"bike":150,"moto":1,"hoops":3}},
+  {"name":"Brain Arena","icon":"cube","tasks":{"puzzle-math":3,"puzzle-code":3,"rubik":1}},
+  {"name":"AI Learning Lab","icon":"brain","tasks":{"learn-agent":1,"learn-three":1,"learn-ml":1,"learn-nn":1,"learn-cnn":1}},
+  {"name":"Manipur Island","icon":"flag","tasks":{"lanterns":1,"calendar":12,"polo-story":1,"polo":3}},
+  {"name":"Field trials","icon":"tree","tasks":{"forest-quest":1,"desert-quest":1,"dog-gold":10,"craft":3}},
+  {"name":"Orbit Breaker","icon":"orbit","tasks":{"orbit-1":1,"orbit-2":1,"orbit-3":1}}
+]

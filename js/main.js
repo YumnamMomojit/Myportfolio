@@ -1,3 +1,4 @@
+import { installTour } from './tour.js';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -22,10 +23,14 @@ const canvas = $('#scene');
 const isTouch = matchMedia('(pointer: coarse)').matches;
 
 // ------------------------------------------------------------------ persistence
+const raceMode = new URLSearchParams(location.search).get('race');
+const competing = ['practice','ranked'].includes(raceMode);
+let race;
 const SAVE_KEY = 'cloud-island-progress-v1';
 const SETTINGS_KEY = 'cloud-island-settings-v1';
 const freshState = () => ({ xp: 0, visited: [], orbs: [], opened: [], achievements: [], tasks: {}, done: [], gems: [], puzzles: [], islands: [], riddles: [], certs: [], calendar: [], goldFound: [], goldSpent: 0, crafted: [] });
 function load(key, fallback) {
+  if (competing) return fallback;
   try {
     const v = JSON.parse(localStorage.getItem(key));
     return v ? { ...fallback, ...v } : fallback;
@@ -34,6 +39,7 @@ function load(key, fallback) {
   }
 }
 function save(key, value) {
+  if (competing) return;
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
@@ -42,6 +48,7 @@ function save(key, value) {
 }
 let state = load(SAVE_KEY, freshState());
 const settings = load(SETTINGS_KEY, { quality: isTouch ? 'low' : 'high', muted: false, explorer: '' });
+if (competing) Object.assign(settings, {quality:'low', muted:true});
 const persist = () => save(SAVE_KEY, state);
 
 const ACHIEVEMENTS = {
@@ -73,8 +80,9 @@ renderer.toneMappingExposure = 1.05;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 0.1, 1400);
 const composer = new EffectComposer(renderer);
+composer.renderTarget1.samples = isTouch ? 0 : 2;
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.55, 0.5, 1.0);
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.27, 0.41, 1.04);
 composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
@@ -191,6 +199,7 @@ const A = createActivities({
     UI.updateHUD(state, TOTALS);
   },
   onComplete: (task) => {
+    race?.complete(task, state, player);
     sound.fanfare();
     UI.celebrate({ ...task, who: settings.explorer });
     fireworks(6);
@@ -306,7 +315,10 @@ const lessons = {
       UI,
       explorer: () => settings.explorer,
       isDone: (id) => state.done.includes(id),
-      complete: (id) => A.progress(id, 1),
+      complete: (id, answers) => {
+        race?.quiz(id, answers);
+        A.progress(id, 1);
+      },
       sound: (n) => sound[n]?.(),
       agent: () => W.agent,
       world: worldFx,
@@ -381,6 +393,7 @@ W.cube.onSolved = ({ moves, time, scrambleLen }) => {
   sound.fanfare();
   fireworks(8, 4);
   UI.toast(`Cube solved in ${moves} moves · ${fmtTime(time)}`, scrambleLen >= 20 ? 'A full scramble — impressive!' : 'Try a full 20-move scramble next 😉', 'achieve', '🧊');
+  if (competing) state.raceScramble = scrambleLen;
   if (!state.done.includes('rubik')) A.progress('rubik', 1);
   else reward(50, W.cube.center.clone(), '🧊 +50');
   if (scrambleLen >= 20) achieve('cubemaster');
@@ -398,7 +411,7 @@ function closeOverlay() {
 }
 
 // dev aid: open the page with ?debug to inspect the game from the console
-if (new URLSearchParams(location.search).has('debug')) window.__island = {
+if (!competing && new URLSearchParams(location.search).has('debug')) window.__island = {
   player, W, A, islands, get state() { return state; },
   // render one 1600×900 frame, optionally from a given camera (for checking scenes)
   shot(view) {
@@ -575,7 +588,7 @@ async function takeSnapshot(selfie = false) {
   setTimeout(() => $('#fade').classList.remove('flash'), 250);
   const lvl = UI.levelOf(state.xp);
   const who = settings.explorer || 'Guest Explorer';
-  const home = new URL('./', location.href);
+  const home = new URL('./island.html', location.href);
   const n = (a) => (a || []).length;
   const info = {
     name: who, level: lvl, title: UI.levelTitle(lvl), xp: state.xp, inLevel: state.xp % UI.XP_PER_LEVEL, perLevel: UI.XP_PER_LEVEL,
@@ -770,6 +783,7 @@ function openPanel(id) {
     grantXP(25);
   }
   UI.showPanel(id, state);
+  if(id==='about') $('#panel-kicker').textContent=ZONES.find(z=>z.id===id).name;
   sound.open();
   if (id === 'city:thoubal') A.progress('hometown', 1);
 }
@@ -785,7 +799,7 @@ const keys = new Set();
 const input = { x: 0, y: 0, sprint: false, jump: false };
 const joy = { x: 0, y: 0, active: false, id: null };
 let mode = 'attract'; // attract → intro → play
-let camYaw = 0, camPitch = 0.38, camDist = 11;
+let camYaw = 0, camPitch = 0.21, camDist = 10.5;
 let nearest = null;
 let shownPrompt = null;
 
@@ -794,6 +808,7 @@ function gameKeysBlocked() {
 }
 
 addEventListener('keydown', (e) => {
+  if (document.querySelector('dialog[open]')) return;
   const onControl = e.target.closest?.('button, a, input');
   if (e.code === 'Escape') {
     if (!closeOverlay() && cubeMode) exitCube();
@@ -1100,6 +1115,7 @@ $('#btn-quality').addEventListener('click', () => {
   UI.toast(`Graphics: ${settings.quality === 'high' ? 'High (bloom on)' : 'Low (faster)'}`, '', 'info', '⚙');
 });
 $('#btn-reset').addEventListener('click', () => {
+  if (competing) return;
   state = freshState();
   persist();
   location.reload();
@@ -1123,6 +1139,7 @@ $('#rename-form').addEventListener('submit', (e) => {
   UI.toast(settings.explorer ? `Hello, ${settings.explorer}!` : 'Playing as Guest', 'Name updated', 'info', '🪪');
 });
 function startGame(name) {
+  if (competing && (!race?.running() || mode !== 'attract')) return;
   setExplorer(name);
   $('#rename-input').value = settings.explorer;
   sound.unlock();
@@ -1130,13 +1147,14 @@ function startGame(name) {
   $('#hud').classList.remove('hidden');
   if (isTouch) $('#touch-ui').classList.remove('hidden');
   $('#prompt kbd').textContent = isTouch ? 'TAP' : 'E';
-  mode = 'intro';
+  mode = competing ? 'play' : 'intro';
   introT = 0;
   // if the tab is hidden during the intro (no animation frames), still hand over control
   setTimeout(() => { if (mode === 'intro') mode = 'play'; }, 2200);
   camYaw = 0;
   canvas.focus({ preventScroll: true });
   UI.updateHUD(state, TOTALS);
+  if (competing) return;
   setTimeout(() => {
     const who = settings.explorer || 'Guest';
     if (state.xp > 0) UI.toast(`Welcome back, ${who}!`, 'Your island progress was restored', 'info', '💾');
@@ -1151,6 +1169,54 @@ const camTarget = new THREE.Vector3(SPAWN.x, 1.5, SPAWN.z);
 const followPos = new THREE.Vector3();
 const attractPos = new THREE.Vector3();
 const attractLook = new THREE.Vector3(0, 3, 0);
+const cast = new THREE.Ray();
+const intersection = new THREE.Vector3();
+const labels=[];
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const viewState = installTour(scene,W,reduceMotion);
+const challengeBoard = W.interactables.find(i=>i.id==='tasks').object;
+function landingShot(dt) {
+  const vertical=camera.aspect<.89;
+  const phase=reduceMotion.matches?0:Math.sin(t*.14);
+  if(!viewState.tour){
+    if(vertical){
+      attractPos.set(6+phase*1.5,6,42);
+      attractLook.set(1.15,.26,17);
+    }else{
+      attractPos.set(12.4+phase*1.65,6.7+phase*.48,40.5);
+      attractLook.set(-4.9,5.66,18.1);
+    }
+    return;
+  }
+  viewState.frame(dt,attractPos,attractLook,vertical);
+}
+const haze=scene.fog;
+function visibility(){
+  const title=mode==='attract';
+  haze.density=title && viewState.tour && viewState.shot===3 ? .0032 : .0068;
+  player.rig.root.visible=!title;
+  challengeBoard.visible=!title;
+  for (const ring of W.signalWaves) ring.visible=!title;
+  for (const orb of W.orbs) orb.pillar.visible=!title;
+  // Cull tiny, overlapping wayfinding signs in the distance.
+  for(const l of labels){
+    if(title)l.layers.disable(0);
+    else {
+      l.getWorldPosition(intersection);
+      if(intersection.distanceToSquared(camera.position)>49*49) l.layers.disable(0);
+      else l.layers.enable(0);
+    }
+  }
+  // A cutaway keeps the avatar readable if a building is between it and the camera.
+  cast.origin.copy(camTarget);
+  cast.direction.subVectors(camera.position,camTarget);
+  const len=cast.direction.length();
+  cast.direction.normalize();
+  for(const {object,box} of W.landmarks){
+    object.visible=mode!=='play'||!cast.intersectBox(box,intersection)||intersection.distanceTo(camTarget)>len;
+  }
+}
+
 const lookTmp = new THREE.Vector3();
 let introT = 0;
 let t = 0;
@@ -1379,8 +1445,7 @@ function updateCamera(dt) {
   const floor = W.groundAt(followPos.x, followPos.z, followPos.y) + 0.6;
   if (followPos.y < floor) followPos.y = floor;
 
-  const a = t * 0.05;
-  attractPos.set(Math.sin(a) * 78, 36, Math.cos(a) * 78);
+  if (mode === 'attract') landingShot(dt);
 
   if (mode === 'attract') {
     camera.position.copy(attractPos);
@@ -1396,6 +1461,7 @@ function updateCamera(dt) {
     camera.lookAt(camTarget);
   }
   W.sky.position.copy(camera.position);
+  visibility();
 }
 
 function mapData() {
@@ -1417,6 +1483,7 @@ function mapData() {
 }
 
 function frame() {
+  if (mode === 'finished') return;
   const raw = Math.min(clock.getDelta(), 0.05);
   fps += (1 / Math.max(raw, 1e-3) - fps) * 0.05;
   tick(raw * timeScale);
@@ -1426,7 +1493,7 @@ function frame() {
 
 function tick(dt) {
   t += dt;
-  if (mode === 'play' && !UI.isOverlayOpen()) updateGame(dt);
+  if (mode === 'play' && !UI.isOverlayOpen() && !document.querySelector('dialog[open]')) updateGame(dt);
   else if (mode === 'play') {
     keys.clear();
     player.animate(dt);
@@ -1476,6 +1543,15 @@ addEventListener('resize', () => {
 function noWebGL() {
   document.getElementById('loader')?.classList.add('hidden');
   document.getElementById('start')?.classList.add('hidden');
+  if (competing) {
+    const loader = document.getElementById('loader');
+    loader.classList.remove('hidden');
+    loader.querySelector('.spinner').remove();
+    loader.querySelector('p').textContent='This run needs WebGL. Enable graphics acceleration or use another browser.';
+    loader.querySelector('a').href='./arena/index.html';
+    loader.querySelector('a').textContent='Back to Agent Arena';
+    return;
+  }
   UI.buildClassic();
   const c = document.getElementById('classic');
   c.classList.remove('hidden');
@@ -1486,7 +1562,8 @@ function noWebGL() {
 if (isTouch) {
   $('.controls').innerHTML = '<li><kbd>◎</kbd> joystick to move</li><li><kbd>Drag</kbd> look around</li><li><kbd>E</kbd> interact</li><li><kbd>⤒</kbd> jump ×2</li>';
 }
-if (innerWidth < 640) $('#quests').classList.add('collapsed'); // keep phones uncluttered
+$('#quests').classList.add('collapsed');
+$('#quests .q-head').setAttribute('aria-expanded','false');
 UI.buildClassic();
 applyQuality();
 syncSoundBtn();
@@ -1502,7 +1579,20 @@ updateCertBadge();
   }
 }
 UI.setExplorer(settings.explorer);
+scene.traverse(o=>{if(o.isSprite && o.renderOrder===10) labels.push(o)});
 frame();
-$('#loader').classList.add('hidden');
-$('#start').classList.remove('hidden');
-$('#explorer-name').focus();
+if (competing) {
+  try {
+    const { setupRace } = await import('../arena/race.js');
+    race = await setupRace(raceMode, startGame, () => { mode = 'finished'; keys.clear(); });
+    $('#loader').classList.add('hidden');
+  } catch (error) {
+    console.error(error);
+    $('#loader p').textContent = 'Could not load the competition. Refresh to retry.';
+    $('#loader a').href = './arena/index.html';
+    $('#loader a').textContent = 'Back to Agent Arena';
+  }
+} else {
+  $('#loader').classList.add('hidden');
+  $('#start').classList.remove('hidden');
+}

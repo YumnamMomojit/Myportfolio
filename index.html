@@ -1,251 +1,109 @@
 <!doctype html>
+<!-- Regenerate from tools/portfolio.html and js/data.js with node tools/home.mjs -->
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Yumnam Momojit — Cloud Island Portfolio</title>
-  <meta name="description" content="Interactive 3D portfolio of Yumnam Momojit Singh — Assistant Professor & Researcher at the Centre of Artificial Intelligence, Indira University, Pune. Explore Cloud Island, a playable Three.js world." />
-  <meta name="theme-color" content="#070b18" />
-  <meta property="og:title" content="Yumnam Momojit — Cloud Island Portfolio" />
-  <meta property="og:description" content="Assistant Professor & AI Researcher, Indira University, Pune. Explore my playable 3D portfolio." />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>☁️</text></svg>" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Noto+Sans+Meetei+Mayek:wght@400;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/style.css" />
-  <script type="importmap">
-    {
-      "imports": {
-        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
-        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
-      }
-    }
-  </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Yumnam Momojit Singh — AI Researcher &amp; Educator</title>
+<meta name="description" content="Assistant Professor and AI researcher at Indira University, Pune. Explore my work on AI agents, cloud systems, research and interactive courses.">
+<meta name="theme-color" content="#faf9f6">
+<link rel="canonical" href="https://yumnammomojit.semdok.com/">
+<meta property="og:title" content="Yumnam Momojit Singh — AI Researcher &amp; Educator">
+<meta property="og:description" content="Research, engineering projects and interactive courses from Pune, India. Explore the playable Cloud Island portfolio.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://yumnammomojit.semdok.com/portfolio/island.webp">
+<link rel="icon" href="portfolio/mark.svg">
+<link rel="preload" as="font" href="portfolio/geist-latin.woff2" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="portfolio/home.css">
+<script>try{if(localStorage.getItem('ym-colour')==='dark')document.documentElement.dataset.theme='dark'}catch{}</script>
+<script defer src="portfolio/home.js"></script>
 </head>
-<body>
-  <canvas id="scene" tabindex="-1" aria-label="3D world: Cloud Island. Use the classic view (C) for a text version."></canvas>
-
-  <!-- Loading -->
-  <div id="loader" class="screen">
-    <div class="spinner" aria-hidden="true"></div>
-    <p>Provisioning Cloud Island…</p>
+<body id="home">
+<a class="skip" href="#intro">Skip to content</a>
+<header class="bar"><div class="wrap navrow">
+ <a class="logo" href="#home" aria-label="Yumnam Momojit Singh, home"><svg viewBox="0 0 82 36" aria-hidden="true"><path fill="currentColor" d="M0 3h9l8 12L25 3h9L21 22v11h-8V22ZM35 33V3h7l10 15L62 3h7v30h-8V17l-9 13-9-13v16Z"/><circle fill="var(--accent)" cx="77" cy="29" r="4"/></svg></a>
+ <nav aria-label="Main navigation" id="navigation">
+  <a href="#home" aria-current="location">Home</a>
+  <a href="#work">Work</a>
+  <a href="#research">Research</a>
+  <a href="#experience">Experience</a>
+  <a href="#teaching">Teaching</a>
+  <a class="arena-link" href="arena/index.html">Agent Arena <svg class="icon i-ne" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+ </nav>
+ <div class="utilities">
+  <button id="theme" class="circle" aria-label="Dark mode"><svg class="icon i-moon" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 14.1A9 9 0 0 1 9.9 3.3 9 9 0 1 0 20.7 14Z"/></svg><svg class="icon i-sun" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6m12.8 12.8L20 20M4 20l1.6-1.6M18.4 5.6 20 4"/></svg></button>
+  <a href="#contact" class="cta small">Get in touch <svg class="icon i-ne" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+  <button class="circle" id="menu" aria-label="Navigation" aria-controls="navigation" aria-expanded="false"><svg class="icon i-menu" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg><svg class="icon i-close" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+ </div>
+</div></header>
+<main class="wrap">
+ <section class="hero" id="intro" aria-labelledby="name">
+  <div class="hero-text">
+   <div class="location"><svg class="icon i-pin" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12s-8-7-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></svg> Pune, India<i></i><time id="localtime">IST</time></div>
+   <h1 id="name">Yumnam<br>Momojit Singh<span>.</span></h1>
+   <p class="role">Assistant Professor &amp; AI Researcher</p>
+   <p class="intro">I teach at <strong>Indira University</strong>, build AI agents and cloud systems, and turn engineering concepts into interactive experiences.</p>
+   <div class="hero-links"><a class="cta" href="#work">View my work <svg class="icon i-down" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a><div class="networks"><a class="social" href="https://github.com/YumnamMomojit" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg class="icon i-github" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .9a11.35 11.35 0 0 0-3.6 22.1c.56.1.78-.24.78-.55l-.01-2.12c-3.15.68-3.82-1.34-3.82-1.34-.52-1.3-1.26-1.66-1.26-1.66-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1 1.74 2.65 1.24 3.29.95.1-.73.4-1.23.72-1.51-2.52-.29-5.17-1.26-5.17-5.6 0-1.24.44-2.26 1.17-3.05-.11-.29-.5-1.45.11-3.01 0 0 .96-.31 3.13 1.16a10.8 10.8 0 0 1 5.7 0c2.17-1.47 3.13-1.16 3.13-1.16.61 1.56.22 2.72.11 3.01a4.46 4.46 0 0 1 1.17 3.05c0 4.35-2.65 5.31-5.19 5.59.41.36.77 1.04.77 2.1l-.01 3.11c0 .31.2.66.79.55A11.35 11.35 0 0 0 12 .9Z"/></svg></a><a class="social" href="https://www.linkedin.com/in/yumnam-momojit-singh-60b4aa1a4/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg class="icon i-linkedin" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M3.15 1.6h17.7q1.55 0 1.55 1.55v17.7q0 1.55-1.55 1.55H3.15q-1.55 0-1.55-1.55V3.15Q1.6 1.6 3.15 1.6Zm1.6 7.72h3.11V19.3H4.75zm1.56-4.95a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6ZM9.93 9.32h2.97v1.37h.04a3.26 3.26 0 0 1 2.95-1.62c3.14 0 3.72 2.07 3.72 4.77v5.46h-3.1v-4.84c0-1.17-.02-2.65-1.62-2.65-1.62 0-1.86 1.26-1.86 2.56v4.93h-3.1Z"/></svg></a><a class="social" href="https://scholar.google.com/citations?user=WPTfwZcAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer" aria-label="Google Scholar" title="Google Scholar"><svg class="icon i-scholar" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 9 11-5 11 5-11 5Z"/><path d="M5 11v6q7 5 14 0v-6M22 10v7"/></svg></a></div></div>
   </div>
-
-  <!-- Title screen -->
-  <div id="start" class="screen hidden">
-    <div class="start-card">
-      <div class="eyebrow">Interactive portfolio · Cloud Island</div>
-      <h1>Yumnam <span>Momojit</span></h1>
-      <p class="role">Assistant Professor &amp; Researcher · Centre of Artificial Intelligence</p>
-      <p class="org-line">Indira University, Pune · PhD Scholar</p>
-      <p class="focus">Agentic AI · Deep Learning &amp; MLOps · Cloud &amp; DevOps</p>
-      <form class="name-form" id="name-form" autocomplete="off">
-        <label for="explorer-name">What should we call you, explorer?</label>
-        <div class="name-row">
-          <input id="explorer-name" maxlength="20" placeholder="Your name (optional)" spellcheck="false" />
-          <button type="submit" id="btn-start" class="btn primary big">▶ Play</button>
-        </div>
-        <div class="actions">
-          <button type="button" id="btn-guest" class="btn ghost">Play as Guest</button>
-          <button type="button" id="btn-classic-start" class="btn ghost">Classic view</button>
-          <a id="btn-course-start" class="btn ghost" href="./courses/ai-engineer/">🍬 AI Engineer Saga</a>
-          <a id="btn-agentic-start" class="btn ghost" href="./courses/agentic-ai/">🤖 Agentic AI Saga</a>
-        </div>
-        <p class="name-note">Your name only stays in this browser — it's never sent anywhere.</p>
-      </form>
-      <ul class="controls">
-        <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move</li>
-        <li><kbd>Shift</kbd> sprint</li>
-        <li><kbd>Space</kbd> jump ×2</li>
-        <li><kbd>E</kbd> interact</li>
-        <li><kbd>Drag</kbd> look</li>
-        <li><kbd>M</kbd> map</li>
-      </ul>
-      <p class="hint">Explore 12 zones — my hometown on the India map, a waterfall, snow peaks and an AI Learning Lab — win challenges and learn something new.</p>
-    </div>
+  <a href="island.html" class="island" aria-label="Play Cloud Island, my interactive 3D portfolio">
+   <picture><source media="(max-width: 890px)" srcset="portfolio/island-sm.webp">
+    <img src="portfolio/island.webp" width="1536" height="1024" alt="A floating mountain campus with an observatory, a waterfall and a hot-air balloon" fetchpriority="high">
+   </picture>
+   <span class="game-button"><svg class="icon i-game" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 5h10q3.1 0 4 5l1.1 6.6c.5 3.6-2.3 4.1-4.5 1.6L15.7 16H8.3l-1.9 2.2c-2.2 2.5-5 2-4.5-1.6L3 10Q3.9 5 7 5Z"/><path d="M5.6 10.7h4.8M8 8.3v4.8M15 11.8h.2m2.55-2.5h.2" stroke-width="2.2"/></svg> Play Cloud Island <svg class="icon i-ne" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></span>
+  </a>
+ </section>
+ <section id="work" class="chapter" aria-labelledby="work-heading">
+  <div class="section-header"><h2 id="work-heading">Selected work<span>.</span></h2>
+  <button class="textlink" aria-expanded="false" aria-controls="other-work" id="more" hidden><span>All projects</span> <svg class="icon i-right" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button></div>
+  <div class="features">
+   <a href="portfolio/reel.mp4" data-open="cinema" class="feature"><div class="art"><img src="portfolio/orbit.webp" width="1120" height="630" loading="lazy" alt=""><span class="duration"><svg class="icon i-play" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M6 4.8Q6 3.1 7.6 4L20 11Q21.6 12 20 13L7.6 20Q6 21 6 19.2Z"/></svg> 0:30</span></div><h3>The Engineering Chronicles <svg class="icon i-ne" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></h3><p>3D animation · Short films</p></a>
+   <a href="https://live.semdok.com" data-open="sem" class="feature"><div class="art"><img src="portfolio/sem.webp" width="960" height="640" loading="lazy" alt=""></div><h3>Sem AI Companion <svg class="icon i-ne" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></h3><p>Agentic AI · Semdok</p></a>
+   <a href="courses/ai-engineer/" class="feature"><div class="art"><img src="portfolio/robot.webp" width="960" height="640" loading="lazy" alt=""></div><h3>AI Engineer Saga <svg class="icon i-ne" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></h3><p>Interactive course · 39 levels</p></a>
   </div>
-
-  <!-- HUD -->
-  <div id="hud" class="hidden">
-    <div class="hud-tl">
-      <div class="player-card glass">
-        <div class="avatar" id="pc-avatar" aria-hidden="true">G</div>
-        <div class="pc-info">
-          <div class="pc-name" id="pc-name">Guest Explorer</div>
-          <div class="pts-row"><span class="star" aria-hidden="true">⭐</span><b id="pts">0</b><small>pts</small></div>
-          <div class="pc-level"><b id="lvl">LV 1</b> · <span id="lvl-title">Visitor</span></div>
-          <div class="xpbar" role="progressbar" aria-label="Experience points"><div id="xpfill"></div></div>
-          <div class="xp-text" id="xp-text"></div>
-        </div>
-      </div>
-      <div class="isle-quest glass hidden" id="isle-quest" aria-live="polite"></div>
-      <div class="quests glass" id="quests">
-        <button class="q-head" aria-expanded="true">Quests <span aria-hidden="true">▾</span></button>
-        <ul id="quest-list"></ul>
-        <div class="q-sub">Challenges <b id="task-count">0/8</b></div>
-        <ul id="task-list"></ul>
-      </div>
-    </div>
-
-    <div class="hud-tr">
-      <canvas id="minimap" width="180" height="180" aria-hidden="true"></canvas>
-      <div id="zone-name" class="zone-name">Cloud Island</div>
-    </div>
-
-    <div class="toolbar glass" role="toolbar" aria-label="Game options">
-      <button id="btn-map" title="Map & fast travel (M)" aria-label="Open map">🗺</button>
-      <button id="btn-classic" title="Classic view (C)" aria-label="Open classic portfolio view">📄</button>
-      <button id="btn-sound" title="Sound">🔊</button>
-      <button id="btn-quality" title="Graphics quality">HQ</button>
-      <button id="btn-dog" title="Send Buddy to sniff out gold (G)" aria-label="Send Buddy the dog to find gold">🐶</button>
-      <button id="btn-snap" title="Snapshot: share your score and level (P)" aria-label="Take a snapshot with your score and level">📸</button>
-      <button id="btn-certs" title="Certificates (K)" aria-label="Open your certificates">🎓<span id="certs-badge" class="badge hidden" aria-label="new certificates"></span></button>
-      <button id="btn-help" title="Help (H)" aria-label="Help and controls">?</button>
-    </div>
-
-    <div id="zone-banner" class="zone-banner hidden" aria-live="polite"></div>
-    <button id="prompt" class="prompt hidden"><kbd>E</kbd><span id="prompt-text"></span></button>
-    <div id="toasts" aria-live="polite"></div>
-    <div id="hint" class="hint-pill hidden" aria-live="polite"></div>
-    <div id="meter" class="meter hidden" aria-live="polite">
-      <div class="meter-top"><span id="meter-label"></span><b id="meter-text"></b></div>
-      <div class="meter-bar"><div id="meter-fill"></div></div>
-    </div>
-    <div id="floaters" aria-hidden="true"></div>
-    <div id="cube-ui" class="cube-ui glass hidden" role="group" aria-label="Rubik's Cube controls">
-      <div class="cube-top">
-        <b>🧊 Flying Rubik's Cube</b>
-        <span id="cube-stats">0 moves · 0:00</span>
-        <button class="btn small" data-cube="exit">Exit (Esc)</button>
-      </div>
-      <div class="cube-moves">
-        <button data-cube="U">U</button><button data-cube="U'">U′</button>
-        <button data-cube="D">D</button><button data-cube="D'">D′</button>
-        <button data-cube="L">L</button><button data-cube="L'">L′</button>
-        <button data-cube="R">R</button><button data-cube="R'">R′</button>
-        <button data-cube="F">F</button><button data-cube="F'">F′</button>
-        <button data-cube="B">B</button><button data-cube="B'">B′</button>
-      </div>
-      <div class="cube-actions">
-        <button class="btn small primary" data-cube="easy">🎲 Easy scramble (3)</button>
-        <button class="btn small" data-cube="full">🌀 Full scramble (20)</button>
-        <button class="btn small" data-cube="undo">↶ Undo</button>
-        <button class="btn small" data-cube="reset">⟲ Reset</button>
-      </div>
-      <p class="cube-help">U Up · D Down · L Left · R Right · F Front · B Back — a letter turns that face clockwise (as if you face it); ′ (or Shift) turns it back.</p>
-    </div>
-    <div id="tooltip" class="tooltip hidden"></div>
-
-    <div id="touch-ui" class="hidden">
-      <div id="joystick" aria-label="Movement joystick"><div id="knob"></div></div>
-      <div class="touch-btns">
-        <button id="btn-act" aria-label="Interact">E</button>
-        <button id="btn-jump" aria-label="Jump">⤒</button>
-      </div>
-    </div>
+  <a class="arena-banner" href="arena/index.html"><span class="label">Cloud Island competition</span><h3>Agent Arena<span>.</span></h3>
+   <p>Clear 24 quests, then cut through the Orbit Breaker convoy.</p><span class="textlink">Explore the competition <svg class="icon i-right" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></span></a>
+  <div id="other-work">
+   <h3 tabindex="-1">More projects</h3><details class="fold"><summary><span><strong>HR &amp; Employee Management System</strong><small>JWS Projects Pvt. Ltd. (Noida)</small></span><svg class="icon i-plus" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary><div class="inside"><ul class="bullets"><li>Full-featured web and mobile app for HR and employee management, backed by an industry consulting project grant secured through Medhavi Skills University (Jan 2026).</li><li>RESTful APIs, authentication, payroll management, leave tracking and an MIS reporting dashboard.</li><li>Deployed on AWS with a CI/CD pipeline; delivered across three milestones from setup through technical review to handover.</li></ul><ul class="tags"><li>React.js</li><li>Node.js</li><li>Express.js</li><li>MongoDB</li><li>AWS</li><li>CI/CD</li></ul><a class="textlink" href="https://www.msu.edu.in/events/consulting-grant-secured-for-hrms-development-project" target="_blank" rel="noopener noreferrer" >MSU Consulting Grant<svg class="icon i-ne" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></details><details class="fold"><summary><span><strong>MIS Dashboard</strong><small>Aide et Action (India)</small></span><svg class="icon i-plus" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary><div class="inside"><ul class="bullets"><li>Designed, developed and deployed a Management Information System dashboard for real-time monitoring and data reporting.</li><li>Verified by the client's technical team and handed over with user guidelines and one year of maintenance support.</li></ul><ul class="tags"><li>Dashboard</li><li>Data reporting</li><li>Deployment</li></ul></div></details><details class="fold"><summary><span><strong>Cloud-Native AI Application Suite</strong><small>Capstone project lead</small></span><svg class="icon i-plus" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary><div class="inside"><ul class="bullets"><li>Architected and mentored a suite of generative-AI tools: AI Suite, AI-PPT-Maker and AI-Summarizer.</li><li>Engineered the complete CI/CD pipeline with LangChain/RAG, Docker and AWS ECR/ECS/Fargate, secured inside a custom VPC behind a load balancer.</li></ul><ul class="tags"><li>LangChain</li><li>RAG</li><li>Docker</li><li>ECR</li><li>ECS</li><li>Fargate</li><li>VPC</li></ul><a class="textlink" href="https://github.com/YumnamMomojit" target="_blank" rel="noopener noreferrer" >GitHub<svg class="icon i-ne" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></details><details class="fold"><summary><span><strong>JWS Group Corporate Website</strong><small>JWS Projects Pvt. Ltd.</small></span><svg class="icon i-plus" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary><div class="inside"><ul class="bullets"><li>Developed and deployed the official corporate website.</li></ul><ul class="tags"><li>Web</li><li>Deployment</li></ul><a class="textlink" href="https://jwsgrp.com/" target="_blank" rel="noopener noreferrer" >jwsgrp.com<svg class="icon i-ne" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></details><details class="fold"><summary><span><strong>NICE DT Website</strong><small>NICE DT</small></span><svg class="icon i-plus" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary><div class="inside"><ul class="bullets"><li>Designed and deployed the full website for the NICE DT organisation.</li></ul><ul class="tags"><li>Web design</li><li>Deployment</li></ul><a class="textlink" href="https://nicedt.org/" target="_blank" rel="noopener noreferrer" >nicedt.org<svg class="icon i-ne" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></details><details class="fold"><summary><span><strong>ALGQE Dashboard 2025</strong><small>ALGQE 2025</small></span><svg class="icon i-plus" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary><div class="inside"><ul class="bullets"><li>Built and deployed an interactive data dashboard for ALGQE 2025.</li></ul><ul class="tags"><li>Dashboard</li><li>Data viz</li></ul><a class="textlink" href="https://2025.algqedashboard.in/" target="_blank" rel="noopener noreferrer" >2025.algqedashboard.in<svg class="icon i-ne" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div></details><details class="fold"><summary><span><strong>University Academic Resource Portal</strong><small>University students</small></span><svg class="icon i-plus" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary><div class="inside"><ul class="bullets"><li>A centralised web platform for students to access and manage class notes, slide decks and academic resources.</li></ul><ul class="tags"><li>Web</li><li>Education</li></ul></div></details><details class="fold"><summary><span><strong>Automated Product Video Pipeline</strong><small>Marketing videos for an AI desktop app</small></span><svg class="icon i-plus" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary><div class="inside"><ul class="bullets"><li>A code-driven pipeline that turns a written script into finished marketing videos: it records the real app and a live website, adds narration and captions, and outputs 16:9 and 9:16 versions with thumbnails and YouTube copy.</li><li>Each video is one JSON script (narration, captions, chapters and UI actions). Playwright drives the packaged Electron app and Chromium, with every step timed to its narration line.</li><li>A mock OpenAI-compatible Node.js server (streamed answers and tool calls) makes recordings repeatable without real API keys; neural edge-tts narration is checked with ffprobe and retried automatically.</li><li>A Python-built FFmpeg filter graph joins takes, speeds up waits, overlays captions and cut-ins, and mixes narration; title cards and thumbnails are HTML/CSS rendered with headless Chromium.</li><li>Honest by design: shots that use scripted AI data are labelled as demos, and unreleased features are shown as &quot;coming soon&quot;. Produced a 60-second ad and a website walkthrough.</li></ul><ul class="tags"><li>Playwright</li><li>FFmpeg</li><li>Node.js</li><li>Python</li><li>edge-tts</li><li>Electron</li><li>HTML/CSS</li></ul></div></details>
+   <details class="fold archive"><summary><strong>Project archive</strong><svg class="icon i-plus" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary><div class="archive-grid"><article><strong>Credit Card Fraud Detection</strong><p>ML model reaching 86% precision, 78% recall and an F1-score of 82%.</p></article><article><strong>Viewpoint Video Summarisation</strong><p>Extracts the important parts of videos.</p></article><article><strong>Text-to-Image Generation</strong><p>Generates images from text descriptions.</p></article><article><strong>Face Recognition Attendance System</strong><p>Face recognition and attendance tracking on a Raspberry Pi 4.</p></article><article><strong>Drowsiness Detection &amp; Alarm</strong><p>A road-safety system that detects driver drowsiness and raises an alarm.</p></article><article><strong>Web Scraping &amp; Sentiment Analysis</strong><p>Scraped web data and analysed sentiment with NLP.</p></article><article><strong>Billdesk Payment Gateway Integration</strong><p>Integrated the Billdesk payment gateway under the guidance of a Senior Technical Officer.</p></article></div></details>
+   <button class="textlink" id="less" hidden>Show less <svg class="icon i-up" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V4m-7 7 7-7 7 7"/></svg></button>
   </div>
-
-  <!-- Info panel -->
-  <div id="panel" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="panel-title">
-    <div class="panel glass">
-      <header>
-        <div>
-          <div class="kicker" id="panel-kicker"></div>
-          <h2 id="panel-title"></h2>
-        </div>
-        <button class="close" id="panel-close" aria-label="Close" data-autofocus>✕</button>
-      </header>
-      <div class="panel-body" id="panel-body"></div>
-      <footer class="panel-foot"><kbd>Esc</kbd> close</footer>
-    </div>
+ </section>
+ <section class="chapter split" id="research">
+  <div class="section-header"><h2>Research<span>.</span></h2><a class="textlink" href="https://scholar.google.com/citations?user=WPTfwZcAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer" >Google Scholar <svg class="icon i-ne" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+  <div><article class="paper"><time>2026</time><div><h3>When the study is missing: answer-or-refer retrieval-augmented generation for tumour research questions, compared with MedRAG</h3><p>1st International Conclave of NIELIT on Bio-AI (NIELIT Bio-AI Conclave 2026, MeitY) · Paper ID: BioAi-2026_Paper_029</p><small>Co-first &amp; corresponding author · Guwahati University</small></div></article><article class="paper"><time>2026</time><div><h3>Research paper presentation (Paper ID 762)</h3><p>CICON 2026, hosted by Karnavati University</p><small>Conference presentation</small></div></article><a class="paper" href="https://www.routledge.com/Recent-Trends-in-Engineering-Science-and-Technology/book-series/RTEST" target="_blank" rel="noopener noreferrer" ><time>2025</time><div><h3>Safe Terrestrial Route Recommendation System using Geographical Information System</h3><p>Recent Trends in Engineering, Science and Technology (1st Edition), pp. 117–121 (2025) · S. Debnath, Y. M. Singh</p></div><svg class="icon i-ne" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a><a class="paper" href="https://link.springer.com/search?query=Dynamic+Defenses+Against+Adversarial+Attacks+Using+Distortion+of+Gradient" target="_blank" rel="noopener noreferrer" ><time>2024</time><div><h3>Dynamic Defenses Against Adversarial Attacks Using Distortion of Gradient</h3><p>Springer · International Conference on Computational Intelligence in Pattern Recognition (2024) · S. Debnath, Y. M. Singh, D. Das</p></div><svg class="icon i-ne" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+   <details class="fold"><summary><strong>Theses</strong><svg class="icon i-plus" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary><ul class="bullets"><li>AI Chatbot for NIELIT Guwahati</li><li>Human Activity and Object Interaction Recognition</li></ul></details>
   </div>
-
-  <!-- Map -->
-  <div id="map" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="map-title">
-    <div class="panel glass map-panel">
-      <header>
-        <div>
-          <div class="kicker">Navigation</div>
-          <h2 id="map-title">Island map &amp; fast travel</h2>
-        </div>
-        <button class="close" data-close aria-label="Close map" data-autofocus>✕</button>
-      </header>
-      <div class="map-wrap">
-        <canvas id="map-canvas" width="520" height="520" aria-hidden="true"></canvas>
-        <ul id="travel-list" class="travel-list"></ul>
-      </div>
-    </div>
+ </section>
+ <section class="chapter split" id="experience">
+  <div class="section-header"><h2>Experience<span>.</span></h2><p>From Thoubal, Manipur, to the Centre of Artificial Intelligence in Pune.</p></div>
+  <div class="jobs"><details class="fold"><summary><time>Sep 2026 – Present</time><span><strong>Assistant Professor &amp; Researcher</strong><small>Centre of Artificial Intelligence, Indira University, Pune</small></span><svg class="icon i-plus" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary><div class="inside"><ul class="bullets"><li>Assistant Professor in higher education at the Centre of Artificial Intelligence (on-site, Pune).</li><li>AI Contributor &amp; Agentic AI Builder — designing and building intelligent agent systems.</li><li>PhD Scholar; presented a research paper at CICON 2026, hosted by Karnavati University.</li><li>Bridging the gap between emerging technology and real-world education.</li></ul><ul class="tags"><li>Agentic AI</li><li>AI Research</li><li>Higher Education</li><li>PhD Scholar</li></ul></div></details><details class="fold"><summary><time>2026 – Present</time><span><strong>Technology Advisor</strong><small>Semdok (Semdok Harness · Sem)</small></span><svg class="icon i-plus" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary><div class="inside"><ul class="bullets"><li>Advise on Semdok Harness, a desktop AI agent client for Windows and Linux with an agent-plugin ecosystem and parallel orchestrator mode (researcher, builder, reviewer, tester, writer).</li><li>Advise on Sem, a multi-provider LLM orchestration platform routing requests across Google Gemini, OpenAI, Anthropic, DeepSeek and Moonshot behind one OpenAI-compatible API.</li><li>Guide reproducible agent tool-call evaluation harnesses and deterministic automated product-testing workflows.</li></ul><ul class="tags"><li>Agentic AI</li><li>Semdok Harness</li><li>LLM Gateway</li><li>Evaluation</li></ul></div></details><details class="fold"><summary><time>Jul 2024 – Aug 2026</time><span><strong>Senior Skill Instructor</strong><small>Medhavi Skills University · Sikkim</small></span><svg class="icon i-plus" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary><div class="inside"><ul class="bullets"><li>Appointed by the Govt. of Sikkim as Jury Member for the IndiaSkills Competition 2025 (Cloud Computing); orchestrated technical evaluation at district and state levels, and mentored participants to 1st, 2nd and 3rd state-level ranks.</li><li>Spearheaded the strategic partnership that made the university an AWS Academy Member Institution, integrating an enterprise-grade cloud curriculum.</li><li>Achieved AWS Certified Educator status; trained 50+ students in Cloud Foundations, Machine Learning and Generative AI.</li><li>Secured a university industry consulting grant (Jan 2026) from JWS Pvt. Ltd., Noida for developing an HRMS platform.</li><li>Supports career development and student placements.</li></ul><ul class="tags"><li>AWS Academy</li><li>IndiaSkills Jury</li><li>Consulting Grant</li><li>GenAI</li><li>Placements</li></ul></div></details><details class="fold"><summary><time>Oct 2023 – Jun 2024</time><span><strong>IT Faculty (Assistant Professor)</strong><small>iNurture Education Solutions · Techno India University, Kolkata</small></span><svg class="icon i-plus" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary><div class="inside"><ul class="bullets"><li>Taught coding and cloud computing to Bachelor's and Master's students.</li><li>Mentored students to strengthen their coding skills and cloud understanding; assisted with placements.</li></ul><ul class="tags"><li>Teaching</li><li>Microsoft Azure</li><li>Cloud</li><li>Programming</li><li>Mentorship</li></ul></div></details><details class="fold"><summary><time>Aug 2022 – Oct 2023</time><span><strong>Project Engineer (Cloud Computing)</strong><small>NIELIT Guwahati</small></span><svg class="icon i-plus" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary><div class="inside"><ul class="bullets"><li>Designed private cloud infrastructure using Linux and OpenStack; configured AWS (EC2, S3, Lambda, SageMaker, Lightsail).</li><li>Implemented Load Balancer, Auto Scaling, VPN, NAT and CI/CD pipelines; maintained Linux and Windows servers.</li><li>Lead trainer for the Cloud Solution Architect course under CDAC Chennai / MeitY FutureSkills Prime — trained 590+ students.</li></ul><ul class="tags"><li>OpenStack</li><li>AWS</li><li>Amazon RDS</li><li>Linux</li><li>Networking</li><li>Teaching</li></ul></div></details><details class="fold"><summary><time>Jul 2021 – Jul 2022</time><span><strong>DevOps Engineer</strong><small>MrBiologist LLC · Guwahati</small></span><svg class="icon i-plus" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary><div class="inside"><ul class="bullets"><li>Designed AWS-based cloud infrastructure using Terraform for bioinformatics research.</li><li>Built CI/CD pipelines for automated deployment.</li><li>Developed optimised database and server-side code; deployed and secured bioinformatics research websites.</li></ul><ul class="tags"><li>AWS</li><li>Terraform</li><li>CI/CD</li><li>Security</li></ul></div></details><details class="fold"><summary><time>Before 2021</time><span><strong>Early Career</strong><small>Training, internships &amp; outreach</small></span><svg class="icon i-plus" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary><div class="inside"><ul class="bullets"><li>Project Trainee — NIELIT PMGDisha (Digital India scheme).</li><li>Trainer — NECB 2.0, industrial training for BCA / MCA / B.Tech / M.Tech students.</li><li>Machine Learning Intern — Suvidha Foundation.</li><li>Faculty Development Program — delivered training to 200+ teachers and students on Data Science, ML, Web Design and AWS.</li></ul><ul class="tags"><li>Training</li><li>Machine Learning</li><li>AWS</li></ul></div></details>
+  <div class="credentials">
+  <details class="fold"><summary><strong>Education</strong><svg class="icon i-plus" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary><ul class="bullets"><li>Master of Science — Computer Science · Assam Science and Technology University, Assam · 2020 – 2022</li><li>Bachelor of Computer Applications · Lingayas Vidyapeeth, Haryana · 2017 – 2020</li></ul></details>
+  <details class="fold"><summary><strong>Certifications &amp; recognition</strong><svg class="icon i-plus" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary><ul class="bullets"><li>Consulting Grant — HRMS Development Project (JWS Pvt. Ltd., Noida) · Medhavi Skills University · School of CSE · Jan 2026</li><li>AWS Certified Educator · Amazon Web Services · AWS Academy Educator, Feb 2025</li><li>Best of Next ’25 · Google Cloud Asia Pacific · May 2025</li><li>AWS Certified Cloud Practitioner · Amazon Web Services</li><li>Ultimate AWS Certified Developer Associate 2024 (DVA-C02) · Udemy</li><li>Machine Learning Engineer Certificate · Suvidha Foundation</li><li>Faculty Development Program Co-ordinator Certificate (Data Science) · FDP</li></ul></details>
+  <details class="fold"><summary><strong>Technical skills</strong><svg class="icon i-plus" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg></summary><h4>AWS</h4><ul class="tags"><li>EC2</li><li>S3</li><li>Lambda</li><li>VPC</li><li>Load Balancer</li><li>Auto Scaling</li><li>Redshift</li><li>RDS</li><li>CloudWatch</li><li>ECR</li><li>ECS</li><li>Fargate</li><li>SageMaker</li><li>Amplify</li><li>Lightsail</li></ul><h4>DevOps &amp; CI/CD</h4><ul class="tags"><li>Docker</li><li>Terraform</li><li>OpenStack</li><li>CI/CD pipelines</li></ul><h4>AI / ML</h4><ul class="tags"><li>Agentic AI</li><li>Deep Learning</li><li>MLOps</li><li>Scikit-Learn</li><li>TensorFlow</li><li>Keras</li><li>LangChain</li><li>RAG</li></ul><h4>Programming</h4><ul class="tags"><li>C</li><li>C++</li><li>Java</li><li>Python</li><li>React.js</li><li>Node.js</li></ul><h4>Azure &amp; Google Cloud</h4><ul class="tags"><li>Microsoft Azure</li><li>GCP Kubernetes</li><li>GCP VM Instances</li></ul><h4>App Development</h4><ul class="tags"><li>Android</li><li>Web</li><li>REST APIs</li></ul><h4>Systems</h4><ul class="tags"><li>Linux / Windows Server Admin</li><li>Shell Scripting</li><li>Microcontrollers &amp; Microprocessors</li></ul></details>
   </div>
-
-  <!-- Help -->
-  <div id="help" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
-    <div class="panel glass">
-      <header>
-        <div>
-          <div class="kicker">How to play</div>
-          <h2 id="help-title">Controls</h2>
-        </div>
-        <button class="close" data-close aria-label="Close help" data-autofocus>✕</button>
-      </header>
-      <div class="panel-body">
-        <ul class="help-grid">
-          <li><span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / arrows</span>Move</li>
-          <li><span><kbd>Shift</kbd></span>Sprint (sprint into crates to kick them)</li>
-          <li><span><kbd>Space</kbd></span>Jump — press again mid-air to double jump</li>
-          <li><span><kbd>E</kbd> / <kbd>Enter</kbd></span>Interact with the object in front of you</li>
-          <li><span>Drag · Wheel</span>Rotate camera · zoom</li>
-          <li><span>Click</span>Open any object or kick a crate</li>
-          <li><span><kbd>M</kbd></span>Map &amp; fast travel</li>
-          <li><span><kbd>G</kbd> / 🐶</span>Send Buddy the dog to sniff out buried gold (craft with it at the Golden Workshop)</li>
-          <li><span><kbd>K</kbd> / 🎓</span>Certificates: view, download, add to your LinkedIn profile or post them</li>
-          <li><span>Islands</span>Each outer island teaches one topic through a trial. When you arrive, the way home seals until you complete it: follow the quest card (📜 Briefing, 💡 Hint)</li>
-          <li><span><kbd>P</kbd> / 📸</span>Snapshot: a shareable picture of your view (or a selfie with Buddy) with your score and level</li>
-          <li><span><kbd>C</kbd></span>Classic (text) portfolio</li>
-          <li><span>🍬</span>AI Engineer Saga: a playable 39-level course — find the giant candy at the AI Learning Lab</li>
-          <li><span>🤖</span>Agentic AI Saga: a playable 40-chapter course with part certificates and a GitHub-verified final project — find the green robot at the AI Learning Lab</li>
-          <li><span><kbd>Esc</kbd></span>Close windows</li>
-          <li><span>Riding</span><kbd>W</kbd>/<kbd>S</kbd> throttle &amp; brake · <kbd>A</kbd>/<kbd>D</kbd> steer · <kbd>Shift</kbd> boost · <kbd>E</kbd> get off</li>
-          <li><span>Basketball</span>Take a ball from the rack, face the hoop, press <kbd>E</kbd> to shoot</li>
-        </ul>
-        <p class="muted">On phones: left joystick to move (push to the edge to sprint), drag anywhere to look, buttons to jump and interact.</p>
-        <p class="muted">Hint: the teal bounce pad near the Skill Tree leads somewhere special.</p>
-        <form class="rename" id="rename-form" autocomplete="off">
-          <label for="rename-input">Explorer name</label>
-          <input id="rename-input" maxlength="20" placeholder="Guest" spellcheck="false" />
-          <button class="btn small" type="submit">Save</button>
-        </form>
-        <button class="btn small danger" id="btn-reset">Reset game progress</button>
-      </div>
-    </div>
   </div>
-
-  <!-- Classic view -->
-  <div id="classic" class="overlay classic hidden" role="dialog" aria-modal="true" aria-label="Classic portfolio">
-    <div class="classic-inner">
-      <div class="classic-bar">
-        <span>Classic view</span>
-        <button class="btn small classic-back" data-close data-autofocus>← Back to the island</button>
-      </div>
-      <div id="classic-body"></div>
-    </div>
+ </section>
+ <section class="chapter" id="teaching">
+  <div class="section-header"><h2>Teaching<span>.</span></h2><a href="island.html" class="textlink">Visit Cloud Island <svg class="icon i-ne" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a></div>
+  <div class="course-row">
+    <a class="course" href="courses/ai-engineer/"><span class="label">39 levels</span><h3>AI Engineer Saga <svg class="icon i-ne" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></h3><p>Start with Python puzzles, then work through vectors, neural networks and model deployment.</p></a>
+    <a class="course" href="courses/agentic-ai/"><span class="label">40 chapters</span><h3>Agentic AI Saga <svg class="icon i-ne" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></h3><p>Practice tool use, memory and planning, then submit a final project for verification through GitHub.</p></a>
   </div>
-
-  <div id="celebrate" class="celebrate hidden" role="status" aria-live="assertive">
-    <div class="cel-card">
-      <div class="cel-icon" id="cel-icon"></div>
-      <small id="cel-kicker">Challenge complete!</small>
-      <h3 id="cel-title"></h3>
-      <b class="cel-pts" id="cel-pts"></b>
-      <button id="cel-action" class="btn primary cel-action hidden" type="button"></button>
-    </div>
-  </div>
-  <canvas id="confetti" aria-hidden="true"></canvas>
-  <div id="fade" aria-hidden="true"></div>
-
-  <noscript>
-    <div class="screen"><p>This portfolio needs JavaScript. Contact: yumnammomojit7@gmail.com</p></div>
-  </noscript>
-
-  <script type="module" src="js/main.js"></script>
-</body>
-</html>
+  <div class="stats"><div><strong>590+</strong><p>students trained as lead trainer for the Cloud Solution Architect course</p></div><div><strong>50+</strong><p>students trained through AWS Academy</p></div><div><strong>25+</strong><p>global certifications earned by students</p></div><div><strong>Top 3</strong><p>state-level ranks for IndiaSkills 2025 mentees</p></div></div>
+ </section>
+</main>
+<footer id="contact"><div class="wrap">
+ <div class="footer-top"><div><h2>Get in touch<span>.</span></h2><p>For research collaborations, teaching or engineering projects.</p></div>
+ <div class="email"><a href="mailto:yumnammomojit7@gmail.com">yumnammomojit7@gmail.com</a><button id="copy" class="circle" aria-label="Copy email address" title="Copy email address"><svg class="icon i-copy" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" rx="2" width="13" height="13"/><path d="M15 5V4a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10q0 1 1 1h1"/></svg></button><span id="notice" role="status"></span></div></div>
+ <div class="footer-end"><span>© 2026 Yumnam Momojit Singh</span><div class="networks"><a class="social" href="https://github.com/YumnamMomojit" target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub"><svg class="icon i-github" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path fill="currentColor" stroke="none" d="M12 .9a11.35 11.35 0 0 0-3.6 22.1c.56.1.78-.24.78-.55l-.01-2.12c-3.15.68-3.82-1.34-3.82-1.34-.52-1.3-1.26-1.66-1.26-1.66-1.03-.7.08-.69.08-.69 1.14.08 1.74 1.17 1.74 1.17 1 1.74 2.65 1.24 3.29.95.1-.73.4-1.23.72-1.51-2.52-.29-5.17-1.26-5.17-5.6 0-1.24.44-2.26 1.17-3.05-.11-.29-.5-1.45.11-3.01 0 0 .96-.31 3.13 1.16a10.8 10.8 0 0 1 5.7 0c2.17-1.47 3.13-1.16 3.13-1.16.61 1.56.22 2.72.11 3.01a4.46 4.46 0 0 1 1.17 3.05c0 4.35-2.65 5.31-5.19 5.59.41.36.77 1.04.77 2.1l-.01 3.11c0 .31.2.66.79.55A11.35 11.35 0 0 0 12 .9Z"/></svg></a><a class="social" href="https://www.linkedin.com/in/yumnam-momojit-singh-60b4aa1a4/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn" title="LinkedIn"><svg class="icon i-linkedin" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path stroke="none" fill="currentColor" fill-rule="evenodd" d="M3.15 1.6h17.7q1.55 0 1.55 1.55v17.7q0 1.55-1.55 1.55H3.15q-1.55 0-1.55-1.55V3.15Q1.6 1.6 3.15 1.6Zm1.6 7.72h3.11V19.3H4.75zm1.56-4.95a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6ZM9.93 9.32h2.97v1.37h.04a3.26 3.26 0 0 1 2.95-1.62c3.14 0 3.72 2.07 3.72 4.77v5.46h-3.1v-4.84c0-1.17-.02-2.65-1.62-2.65-1.62 0-1.86 1.26-1.86 2.56v4.93h-3.1Z"/></svg></a><a class="social" href="https://scholar.google.com/citations?user=WPTfwZcAAAAJ&amp;hl=en" target="_blank" rel="noopener noreferrer" aria-label="Google Scholar" title="Google Scholar"><svg class="icon i-scholar" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m1 9 11-5 11 5-11 5Z"/><path d="M5 11v6q7 5 14 0v-6M22 10v7"/></svg></a><a class="social" href="https://stackoverflow.com/users/15398659/yumnam-momojit" target="_blank" rel="noopener noreferrer" aria-label="Stack Overflow" title="Stack Overflow"><svg class="icon i-stackoverflow" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 16v5h15v-5M7 17h9M7.4 13.2l9.1 1.3m-8-5.6 8.5 3.2m-6.1-7 7.6 4.8M15 2l5.5 6"/></svg></a></div><a class="textlink" href="#home">Back to top <svg class="icon i-up" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21V4m-7 7 7-7 7 7"/></svg></a></div>
+</div></footer>
+<dialog id="sem" aria-labelledby="sem-title"><article><div class="dialog-head"><h2 id="sem-title">Sem AI Companion</h2><button class="circle" data-close aria-label="Close"><svg class="icon i-close" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+ <p>Sem is an AI companion from Semdok. As a technology advisor, I work on how a single API can route requests across several model providers and how to test the tools an agent uses.</p>
+ <ul class="tags"><li>Agentic AI</li><li>Model routing</li><li>Evaluation</li></ul> <a class="cta" href="https://live.semdok.com" target="_blank" rel="noopener noreferrer" >Open Sem<svg class="icon i-ne" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></a>
+</article></dialog>
+<dialog id="cinema" aria-labelledby="film-title"><article><div class="dialog-head"><h2 id="film-title">The Engineering Chronicles</h2><button class="circle" data-close aria-label="Close"><svg class="icon i-close" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
+ <video controls playsinline preload="none" aria-label="Portfolio reel, an instrumental 3D animation about reusable rockets and cloud computing" poster="portfolio/orbit.webp"></video>
+ <div class="film-detail"><p>Two engineering stories in 30 seconds, from a booster returning to Earth to the birth of the cloud.</p><a class="textlink" download="Engineering Chronicles.mp4" href="portfolio/reel.mp4">Download reel <svg class="icon i-down" width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></a></div>
+</article></dialog>
+</body></html>

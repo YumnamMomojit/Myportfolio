@@ -29,6 +29,7 @@ export const PROFILE = {
     linkedin: 'https://www.linkedin.com/in/yumnam-momojit-singh-60b4aa1a4/',
     github: 'https://github.com/YumnamMomojit',
     stackoverflow: 'https://stackoverflow.com/users/15398659/yumnam-momojit',
+    scholar: 'https://scholar.google.com/citations?user=WPTfwZcAAAAJ&hl=en',
   },
   services: ['Cloud Management', 'Cloud Application Development', 'Web Development', 'Web Design', 'WordPress Design', 'Database Development'],
   recommendation: {
@@ -97,9 +98,10 @@ export const EXPERIENCE = [
       'Appointed by the Govt. of Sikkim as Jury Member for the IndiaSkills Competition 2025 (Cloud Computing); orchestrated technical evaluation at district and state levels, and mentored participants to 1st, 2nd and 3rd state-level ranks.',
       'Spearheaded the strategic partnership that made the university an AWS Academy Member Institution, integrating an enterprise-grade cloud curriculum.',
       'Achieved AWS Certified Educator status; trained 50+ students in Cloud Foundations, Machine Learning and Generative AI.',
+      'Secured a university industry consulting grant (Jan 2026) from JWS Pvt. Ltd., Noida for developing an HRMS platform.',
       'Supports career development and student placements.',
     ],
-    tags: ['AWS Academy', 'IndiaSkills Jury', 'GenAI', 'Placements'],
+    tags: ['AWS Academy', 'IndiaSkills Jury', 'Consulting Grant', 'GenAI', 'Placements'],
   },
   {
     role: 'Assistant Professor & Researcher',
@@ -115,6 +117,19 @@ export const EXPERIENCE = [
     ],
     tags: ['Agentic AI', 'AI Research', 'Higher Education', 'PhD Scholar'],
   },
+  {
+    role: 'Technology Advisor',
+    org: 'Semdok (Semdok Harness · Sem)',
+    short: 'Semdok Advisor',
+    period: '2026 – Present',
+    current: true,
+    points: [
+      'Advise on Semdok Harness, a desktop AI agent client for Windows and Linux with an agent-plugin ecosystem and parallel orchestrator mode (researcher, builder, reviewer, tester, writer).',
+      'Advise on Sem, a multi-provider LLM orchestration platform routing requests across Google Gemini, OpenAI, Anthropic, DeepSeek and Moonshot behind one OpenAI-compatible API.',
+      'Guide reproducible agent tool-call evaluation harnesses and deterministic automated product-testing workflows.',
+    ],
+    tags: ['Agentic AI', 'Semdok Harness', 'LLM Gateway', 'Evaluation'],
+  },
 ];
 
 // Featured projects — one server rack each in the Project Data Center.
@@ -122,15 +137,16 @@ export const PROJECTS = [
   {
     name: 'HR & Employee Management System',
     short: 'HR System',
-    client: 'JWS Projects Pvt. Ltd.',
+    client: 'JWS Projects Pvt. Ltd. (Noida)',
     role: 'Lead Developer & Consultant',
     color: '#60a5fa',
     points: [
-      'Full-featured web and mobile app for HR and employee management.',
+      'Full-featured web and mobile app for HR and employee management, backed by an industry consulting project grant secured through Medhavi Skills University (Jan 2026).',
       'RESTful APIs, authentication, payroll management, leave tracking and an MIS reporting dashboard.',
       'Deployed on AWS with a CI/CD pipeline; delivered across three milestones from setup through technical review to handover.',
     ],
     tech: ['React.js', 'Node.js', 'Express.js', 'MongoDB', 'AWS', 'CI/CD'],
+    link: { label: 'MSU Consulting Grant', url: 'https://www.msu.edu.in/events/consulting-grant-secured-for-hrms-development-project' },
   },
   {
     name: 'MIS Dashboard',
@@ -199,6 +215,21 @@ export const PROJECTS = [
     points: ['A centralised web platform for students to access and manage class notes, slide decks and academic resources.'],
     tech: ['Web', 'Education'],
   },
+  {
+    name: 'Automated Product Video Pipeline',
+    short: 'Video Pipeline',
+    client: 'Marketing videos for an AI desktop app',
+    role: 'Developer tooling · Video automation',
+    color: '#f87171',
+    points: [
+      'A code-driven pipeline that turns a written script into finished marketing videos: it records the real app and a live website, adds narration and captions, and outputs 16:9 and 9:16 versions with thumbnails and YouTube copy.',
+      'Each video is one JSON script (narration, captions, chapters and UI actions). Playwright drives the packaged Electron app and Chromium, with every step timed to its narration line.',
+      'A mock OpenAI-compatible Node.js server (streamed answers and tool calls) makes recordings repeatable without real API keys; neural edge-tts narration is checked with ffprobe and retried automatically.',
+      'A Python-built FFmpeg filter graph joins takes, speeds up waits, overlays captions and cut-ins, and mixes narration; title cards and thumbnails are HTML/CSS rendered with headless Chromium.',
+      'Honest by design: shots that use scripted AI data are labelled as demos, and unreleased features are shown as "coming soon". Produced a 60-second ad and a website walkthrough.',
+    ],
+    tech: ['Playwright', 'FFmpeg', 'Node.js', 'Python', 'edge-tts', 'Electron', 'HTML/CSS'],
+  },
 ];
 
 // Smaller / research projects — shown on the Archive terminal.
@@ -229,6 +260,7 @@ export const EDUCATION = [
 ];
 
 export const CERTIFICATIONS = [
+  { name: 'Consulting Grant — HRMS Development Project (JWS Pvt. Ltd., Noida)', issuer: 'Medhavi Skills University · School of CSE · Jan 2026', highlight: true },
   { name: 'AWS Certified Educator', issuer: 'Amazon Web Services · AWS Academy Educator, Feb 2025', highlight: true },
   { name: 'Best of Next ’25', issuer: 'Google Cloud Asia Pacific · May 2025', highlight: true },
   { name: 'AWS Certified Cloud Practitioner', issuer: 'Amazon Web Services', highlight: true },
@@ -240,13 +272,13 @@ export const CERTIFICATIONS = [
 export const PUBLICATIONS = [
   {
     title: 'Safe Terrestrial Route Recommendation System using Geographical Information System',
-    venue: 'Recent Trends in Engineering, Science and Technology (1st Edition)',
+    venue: 'Recent Trends in Engineering, Science and Technology (1st Edition), pp. 117–121 (2025) · S. Debnath, Y. M. Singh',
     url: 'https://www.routledge.com/Recent-Trends-in-Engineering-Science-and-Technology/book-series/RTEST',
     spine: 'Safe Route GIS',
   },
   {
     title: 'Dynamic Defenses Against Adversarial Attacks Using Distortion of Gradient',
-    venue: 'Springer',
+    venue: 'Springer · International Conference on Computational Intelligence in Pattern Recognition (2024) · S. Debnath, Y. M. Singh, D. Das',
     url: 'https://link.springer.com/search?query=Dynamic+Defenses+Against+Adversarial+Attacks+Using+Distortion+of+Gradient',
     spine: 'Adversarial Defense',
   },
@@ -255,6 +287,12 @@ export const PUBLICATIONS = [
     venue: 'CICON 2026, hosted by Karnavati University',
     note: 'Conference presentation',
     spine: 'CICON 2026',
+  },
+  {
+    title: 'When the study is missing: answer-or-refer retrieval-augmented generation for tumour research questions, compared with MedRAG',
+    venue: '1st International Conclave of NIELIT on Bio-AI (NIELIT Bio-AI Conclave 2026, MeitY) · Paper ID: BioAi-2026_Paper_029',
+    note: 'Co-first & corresponding author · Guwahati University',
+    spine: 'Bio-AI 2026',
   },
 ];
 
@@ -288,7 +326,7 @@ export const JOURNEY = [
   {
     id: 'sikkim', place: 'Sikkim', lat: 27.33, lon: 88.55, when: '2024 – 2026', side: 'left', labelY: 2.5,
     title: 'Senior Skill Instructor · Medhavi Skills University',
-    text: 'Established AWS Academy membership, trained 50+ students (25+ global certifications) and served as IndiaSkills 2025 jury member for Cloud Computing.',
+    text: 'Established AWS Academy membership, secured an industry consulting grant for HRMS development (Jan 2026), trained 50+ students (25+ global certifications) and served as IndiaSkills 2025 jury member for Cloud Computing.',
   },
   {
     id: 'pune', place: 'Pune, Maharashtra', lat: 18.52, lon: 73.86, when: 'Sep 2026 – now', current: true, side: 'right', labelY: 1.9,

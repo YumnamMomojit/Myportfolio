@@ -1,0 +1,86 @@
+@font-face{font-family:Geist;src:url(geist-latin.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:DM;src:url(dm-sans-latin.woff2) format('woff2');font-weight:100 1000;font-display:swap}
+#loader,#start,#hud{font-family:DM,Arial,sans-serif}
+#loader{background:#172a30;align-content:center;gap:8px}
+#loader a,#loader p{color:inherit;font-family:inherit}
+#loader .spinner{border-color:#e4e2db38;border-top-color:#ff9356}
+#start{--inset:clamp(22px,5.4vw,110px);padding:0;display:flex;flex-direction:column;overflow:auto;align-items:start;background:linear-gradient(90deg,#0718159c,transparent 58%),linear-gradient(0deg,#091b1bba,transparent 39%);color:#fff}
+#start:before{content:'';position:fixed;inset:0;background:#091916;pointer-events:none;opacity:var(--film-fade,0)}
+#start [hidden]{display:none!important}
+#start a,#start button{color:inherit;font:600 15px DM,Arial,sans-serif;text-decoration:none;transition:background .2s,transform .2s}
+#start button{border:none;background:none;padding:0}
+#start button:hover,#start a:hover{transform:translateY(-2px)}
+#start :focus-visible{outline:3px solid #ffab60;outline-offset:4px}
+#start .island-nav{width:100%;display:flex;align-items:center;gap:9px;padding:clamp(18px,4.4vh,60px) var(--inset);position:relative}
+#start .island-back{margin-right:auto}
+#start .island-nav>*{background:#12242191;border:1px solid #ffffff42;backdrop-filter:blur(12px);border-radius:30px;display:inline-flex;align-items:center;gap:7px;padding:0 19px;height:42px;line-height:1}
+#start #island-full{width:42px;justify-content:center;padding:0}
+#start #daylight span{font-size:21px}
+#start .island-nav .arena-link{background:#ff9a50;color:#1a201b;border-color:transparent}
+@media(max-width:460px){#start .island-nav{flex-wrap:wrap}#start .island-nav .arena-link{order:5}#start .island-nav .island-back,#start .island-nav .arena-link{padding-inline:9px}}
+#start .start-card{text-align:left;background:none;backdrop-filter:none;padding:0;margin:auto var(--inset) clamp(40px,7vh,90px);max-width:660px;position:relative;animation:rise .7s ease}
+#start .kicker,.scene-caption>span{font:650 12px DM,sans-serif;letter-spacing:.185em;text-transform:uppercase;display:flex;align-items:center;gap:13px}
+#start .kicker i{height:2px;width:34px;background:#ff995c}
+#start h1{font:650 clamp(64px,7.35vw,126px)/1 Geist,Arial,sans-serif;letter-spacing:-.069em;text-shadow:0 3px 30px #0c251b47;margin:13px 0 18px -.05em}
+#start h1 span{color:#ff8142;background:none}
+#start .guide{font-size:clamp(16px,1.35vw,21px);line-height:1.45;max-width:24em;text-wrap:pretty;margin:0;color:#fff}
+#start .launch,.mini-links,.tour-buttons,.sagas{display:flex;align-items:center;gap:12px}
+#start .launch{margin:27px 0 15px}
+#start .launch button,#start #btn-start,#start .tour-buttons button{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:50px;border:1px solid #fff8;border-radius:40px;padding:0 24px;background:#10241f63;backdrop-filter:blur(10px);font-weight:650}
+#start #btn-guest,#start #btn-start,#start #leave-tour{background:#faf9f6;color:#17201d}
+#start #tour span{font-size:19px}
+.triangle{width:0;height:0;border:6px solid transparent;border-right:0;border-left:10px solid #ef6327}
+#start .mini-links{gap:0}
+#start .mini-links button{font-size:14px;font-weight:550;padding:6px 0}
+#start .mini-links button+button{margin-left:19px}
+#start .mini-links button+button:before{content:'·';padding-right:19px}
+#start .mini-links button:hover,#start .sagas a:hover{text-decoration:underline;text-underline-offset:4px}
+#start .name-form{margin:12px 0 0;max-width:350px}
+#start .name-form label{font-size:14px;color:white}
+#start .name-row{flex-direction:row}
+#start input{background:#102016bb;border-color:#fff7;font-family:inherit}
+#start input::placeholder{color:#fff9}
+#start .name-note{color:#fff;font-size:13px}
+#start .controls{justify-content:flex-start;font-size:13px;color:#fff;margin-top:clamp(22px,6.5vh,80px);gap:12px}
+#start kbd{background:#fff2;color:#fff;box-shadow:none;border:1px solid #fff5;font:600 12px DM,sans-serif;padding:3px 7px}
+#start .sagas{position:absolute;right:var(--inset);bottom:clamp(40px,7vh,90px);gap:24px}
+#start .sagas a{font-size:14px}
+#start.touring{background:linear-gradient(0deg,#071815b0,transparent 23%)}
+#start.touring .start-card,#start.touring .sagas{display:none}
+#reel-nav{position:relative;margin-top:auto;width:100%;padding:30px var(--inset) 6vh;display:flex;align-items:center;justify-content:space-between;gap:14px}
+#start .tour-buttons button{height:46px;width:46px;padding:0;min-height:0;font-size:18px}
+#start #leave-tour{width:auto;padding:0 20px;font-size:15px}
+.scene-caption h2{margin:7px 0 0;font:600 clamp(27px,3.4vw,56px)/1 Geist,sans-serif;letter-spacing:-.048em}
+#hud .glass,#zone-name,#hud .prompt{background:#102522e0;border-color:#fff3;box-shadow:0 5px 25px #06170d24;backdrop-filter:blur(12px)}
+#hud .avatar{background:linear-gradient(135deg,#ffe5a8,#ff8a4c)}
+#hud .q-head,#hud .pc-name{font-family:DM,Arial,sans-serif}
+#hud .q-head{color:#ffe0a5}
+#hud .toolbar{border-radius:24px;padding:6px 9px}
+#hud .toolbar button{border-radius:50%}
+#hud #zone-name{font:600 13px DM,Arial,sans-serif;padding:6px 12px}
+#hud .xpbar>div{background:linear-gradient(90deg,#ff9042,#fcd978)}
+@media(max-width:1020px),(max-height:610px){
+ #start .sagas{position:relative;right:auto;bottom:auto;margin:0 var(--inset) 26px}
+ #start .start-card{margin-bottom:22px}
+ #start .controls{display:none}
+ #start h1{font-size:clamp(44px,7.8vw,76px)}
+ #start .guide{max-width:22em}
+}
+@media(max-width:720px),(max-aspect-ratio:89/100){
+ #start{background:linear-gradient(0deg,#081712fa,#0b2017b5 27%,transparent 65%)}
+ #start .start-card{margin-bottom:16px}
+ #start h1{font-size:min(13.45vw,81px);margin:10px 0 12px}
+ #start .guide{font-size:15px}
+ #start .launch{margin:19px 0 11px;gap:9px}
+ #start .launch button{padding:0 16px;min-height:45px;gap:8px;font-size:14px}
+ #start .kicker{font-size:10px}
+ #start .sagas{border-top:1px solid #fff3;padding-top:15px;gap:18px;flex-wrap:wrap}
+ #start .sagas a,#start .mini-links button{font-size:13px}
+ #start .island-nav{padding-block:18px}
+ #start .island-nav>*{font-size:13px;padding:0 14px;height:40px}
+ #reel-nav{align-items:start;flex-direction:column}
+ #start.touring{background:linear-gradient(0deg,#081712d4,transparent 36%)}
+}
+@media(max-width:360px){#start .launch button{font-size:13px;padding:0 11px}#start .sagas{gap:12px}#start .sagas a{font-size:12px}}
+@media(max-height:510px){#start .island-nav{padding-block:13px}#start .guide{display:none}#start .launch{margin-block:13px}#start .start-card{margin-bottom:10px}#start .sagas{margin-bottom:14px}#start .kicker{font-size:10px}}
+@media(prefers-reduced-motion:reduce){#start .start-card{animation:none}}

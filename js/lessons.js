@@ -670,7 +670,7 @@ model.fit(X, y, epochs=50)   # forward pass + backpropagation, 50 times`)}</code
         ctx.sound(right ? 'collect' : 'thud');
         if (L.quiz.every((_, i) => cur.quiz[i] === true) && !ctx.isDone(L.task)) {
           cur.justFinished = true;
-          ctx.complete(L.task);
+          ctx.complete(L.task, L.quiz.map((_, i) => cur.picked[i]));
         }
         render();
         return true;

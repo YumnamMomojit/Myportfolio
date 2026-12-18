@@ -1,6 +1,7 @@
+import { buildHorizon, lodge, meadow, groves, riverside } from './campus.js';
 import * as THREE from 'three';
 import { makeLabel, drawCanvas, wrapText, mulberry32, FONT, MONO } from './utils.js';
-import { PROFILE, EXPERIENCE, PROJECTS, SKILLS, PUBLICATIONS, THESES, JOURNEY } from './data.js';
+import { EXPERIENCE, PROJECTS, SKILLS, PUBLICATIONS, THESES, JOURNEY } from './data.js';
 import { INDIA, MANIPUR } from './india.js';
 import { std, glowMat, mesh, beam, jitter, groundDisc, glowRing, waterTime, oceanMaterial, riverMaterial } from './helpers.js';
 import { buildNature, FALLS, SNOW } from './nature.js';
@@ -13,7 +14,7 @@ export const WALK_R = 62.6;
 export const SPAWN = { x: 0, z: 31 };
 
 export const ZONES = [
-  { id: 'about', name: 'Profile Totem', sub: 'who I am', x: 0, z: 18, r: 7, color: '#5eead4' },
+  { id: 'about', name: 'Research Lodge', sub: 'who I am', x: 0, z: 18, r: 7, color: '#5eead4' },
   { id: 'skills', name: 'The Skill Tree', sub: 'what I work with', x: 0, z: 0, r: 10, color: '#4ade80' },
   { id: 'journey', name: 'India Journey Map', sub: 'from Thoubal, Manipur', x: 44, z: 1, r: 16, color: '#fb923c' },
   { id: 'experience', name: 'Career Timeline', sub: 'how I got here', x: 31, z: -17, r: 15, color: '#fbbf24' },
@@ -186,7 +187,7 @@ export function buildWorld(scene, { quality = 'high' } = {}) {
   W.circle = circle;
 
   // ---------- sky, light, fog ----------
-  const sunDir = new THREE.Vector3(0.55, 0.6, 0.35).normalize();
+  const sunDir = new THREE.Vector3(-0.78, 0.79, 0.46).normalize();
   const sky = new THREE.Mesh(
     new THREE.SphereGeometry(600, 32, 16),
     new THREE.ShaderMaterial({
@@ -194,9 +195,9 @@ export function buildWorld(scene, { quality = 'high' } = {}) {
       depthWrite: false,
       fog: false,
       uniforms: {
-        top: { value: new THREE.Color('#2a5bd7') },
-        mid: { value: new THREE.Color('#93c5fd') },
-        bottom: { value: new THREE.Color('#ffd7c4') },
+        top: { value: new THREE.Color('#2076c0') },
+        mid: { value: new THREE.Color('#62b9e9') },
+        bottom: { value: new THREE.Color('#ffdfbf') },
         sunDir: { value: sunDir },
       },
       vertexShader: /* glsl */ `
@@ -210,8 +211,8 @@ export function buildWorld(scene, { quality = 'high' } = {}) {
         varying vec3 vDir;
         void main() {
           float h = normalize(vDir).y;
-          vec3 c = h > 0.0 ? mix(mid, top, smoothstep(0.0, 0.65, h)) : mix(mid, bottom, smoothstep(0.0, -0.3, h));
-          c = mix(c, bottom, exp(-abs(h) * 9.0) * 0.55);
+          vec3 c = h > 0.0 ? mix(mid, top, smoothstep(0.0, 0.65, h)) : mix(mid, bottom, smoothstep(0.0, 0.29, -h));
+          c = mix(c, bottom, exp(-abs(h) * 6.0) * 0.94);
           float s = max(dot(normalize(vDir), sunDir), 0.0);
           c += vec3(1.0, 0.86, 0.62) * (pow(s, 600.0) * 3.0 + pow(s, 12.0) * 0.22);
           gl_FragColor = vec4(c, 1.0);
@@ -223,10 +224,10 @@ export function buildWorld(scene, { quality = 'high' } = {}) {
   sky.renderOrder = -1;
   scene.add(sky);
   W.sky = sky;
-  scene.fog = new THREE.Fog('#c3daf4', 110, 380);
+  scene.fog = new THREE.FogExp2('#ffebd4', 0.0085);
 
-  scene.add(new THREE.HemisphereLight('#cfe6ff', '#56603f', 1.25));
-  const sun = new THREE.DirectionalLight('#fff0d8', 2.1);
+  scene.add(new THREE.HemisphereLight('#deefff', '#b09579', 1.48));
+  const sun = new THREE.DirectionalLight('#ffe4be', 2.38);
   sun.position.copy(sunDir).multiplyScalar(90);
   sun.castShadow = true;
   const sm = quality === 'high' ? 2048 : 1024;
@@ -270,7 +271,7 @@ export function buildWorld(scene, { quality = 'high' } = {}) {
   }
 
   // ---------- paths & plaza ----------
-  const pathMat = new THREE.MeshStandardMaterial({ color: '#ecdcae', roughness: 1, polygonOffset: true, polygonOffsetFactor: -1 });
+  const pathMat = new THREE.MeshStandardMaterial({ color: '#dcb480', roughness: 1, polygonOffset: true, polygonOffsetFactor: -1 });
   const strip = (x1, z1, x2, z2, w = 3) => {
     const len = Math.hypot(x2 - x1, z2 - z1);
     const g = new THREE.PlaneGeometry(w, len);
@@ -281,22 +282,22 @@ export function buildWorld(scene, { quality = 'high' } = {}) {
     m.receiveShadow = true;
     scene.add(m);
   };
-  strip(0, 40, 0, 9);
+  strip(0, 40, 0, 30);
   for (const z of ZONES) {
-    if (z.id === 'skills' || z.id === 'about') continue;
+    if (z.id === 'skills' || z.id === 'about' || z.id === 'park') continue;
     if (z.id === 'journey') {
       const L = Math.hypot(z.x, z.z);
       strip(0, 0, z.x - (z.x / L) * z.r, z.z - (z.z / L) * z.r); // stop at the map's edge
     } else strip(0, 0, z.x, z.z);
   }
+  strip(0, 31, 0, 26.8, 3.36);
   scene.add(groundDisc(10, '#ddd3bf', 0.03));
   scene.add(glowRing(10, 0.25, '#4ade80', 1.3));
   // spawn pad
-  scene.add(groundDisc(2.6, '#cbd5e1', 0.035).translateX(SPAWN.x).translateZ(SPAWN.z));
-  scene.add(glowRing(2.6, 0.18, '#5eead4', 1.5, 0.06).translateX(SPAWN.x).translateZ(SPAWN.z));
+  scene.add(groundDisc(2.6, '#bc926d', 0.035).translateX(SPAWN.x).translateZ(SPAWN.z));
 
   for (const z of ZONES) {
-    if (['skills', 'journey', 'lab', 'falls', 'snow', 'arena'].includes(z.id)) continue; // these have their own ground
+    if (['skills', 'journey', 'lab', 'falls', 'snow', 'arena', 'about'].includes(z.id)) continue; // these have their own ground
     const d = groundDisc(Math.min(z.r * 0.7, 8), '#e2dccd', 0.03);
     d.position.x = z.x;
     d.position.z = z.z;
@@ -308,7 +309,8 @@ export function buildWorld(scene, { quality = 'high' } = {}) {
   }
 
   // ---------- zone builders ----------
-  buildAboutTotem(scene, W, circle, box, interact);
+  buildHorizon(scene, W);
+  lodge(scene, W, circle, box, interact);
   buildSkillTree(scene, W, circle, interact);
   buildTimeline(scene, W, circle, interact, strip);
   buildDataCenter(scene, W, circle, interact);
@@ -323,11 +325,13 @@ export function buildWorld(scene, { quality = 'high' } = {}) {
   buildLab(scene, W, circle, interact);
   buildArena(scene, W, circle, interact);
   buildArchipelago(scene, W, circle, interact, quality);
+  riverside(scene, W, quality);
   W.updaters.push((t) => (waterTime.value = t));
 
   // zone labels
-  const labelY = { arena: 9.6, lab: 8.6, park: 7, falls: 12, snow: 15.5, journey: 9.5, about: 7.4, skills: 13.6, experience: 10.5, projects: 7.5, education: 10.8, publications: 8.6, contact: 19 };
+  const labelY = { arena: 9.6, lab: 8.6, park: 7, falls: 12, snow: 15.5, journey: 9.5, about: 10.5, skills: 13.6, experience: 10.5, projects: 7.5, education: 10.8, publications: 8.6, contact: 19 };
   for (const z of ZONES) {
+    if(z.id==='about')continue;
     const l = makeLabel(z.name, { sub: z.sub, accent: z.color, height: 1.25 });
     l.position.set(z.x, labelY[z.id], z.z);
     scene.add(l);
@@ -340,67 +344,6 @@ export function buildWorld(scene, { quality = 'high' } = {}) {
 // =====================================================================
 // Zones
 // =====================================================================
-
-function buildAboutTotem(scene, W, circle, box, interact) {
-  const g = new THREE.Group();
-  g.position.set(0, 0, 18);
-  const dark = std('#1e2539', { metalness: 0.3, roughness: 0.5 });
-  g.add(mesh(new THREE.CylinderGeometry(3.6, 3.9, 0.35, 8), std('#cbd5e1'), 0, 0.17, 0));
-  for (const x of [-2.9, 2.9]) g.add(mesh(new THREE.CylinderGeometry(0.16, 0.2, 5, 8), dark, x, 2.5, 0));
-  g.add(mesh(new THREE.BoxGeometry(6.6, 3.9, 0.3), dark, 0, 3.3, 0));
-
-  const tex = drawCanvas(1024, 576, (c, w, h) => {
-    const grd = c.createLinearGradient(0, 0, w, h);
-    grd.addColorStop(0, '#0b1533');
-    grd.addColorStop(1, '#1b1244');
-    c.fillStyle = grd;
-    c.fillRect(0, 0, w, h);
-    c.strokeStyle = 'rgba(94,234,212,0.09)';
-    for (let x = 0; x < w; x += 32) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
-    for (let y = 0; y < h; y += 32) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
-    c.fillStyle = '#5eead4';
-    c.font = `500 30px ${MONO}`;
-    c.fillText('> hello world, I am', 64, 104);
-    c.fillStyle = '#f8fafc';
-    c.font = `700 96px ${FONT}`;
-    c.fillText(PROFILE.displayName, 60, 210);
-    c.fillStyle = '#c7d2fe';
-    c.font = `500 36px ${FONT}`;
-    wrapText(c, PROFILE.title, 64, 278, 900, 46);
-    let x = 64;
-    c.font = `600 28px ${MONO}`;
-    for (const f of PROFILE.focus) {
-      const tw = c.measureText(f).width + 40;
-      c.fillStyle = 'rgba(94,234,212,0.14)';
-      c.beginPath();
-      c.roundRect(x, 380, tw, 54, 27);
-      c.fill();
-      c.fillStyle = '#5eead4';
-      c.fillText(f, x + 20, 417);
-      x += tw + 16;
-    }
-    c.fillStyle = '#94a3b8';
-    c.font = `500 26px ${MONO}`;
-    c.fillText('[E] open profile  ·  ' + PROFILE.location, 64, 516);
-  });
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(6.2, 3.5), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
-  screen.position.set(0, 3.3, 0.16);
-  g.add(screen);
-
-  const gem = mesh(new THREE.IcosahedronGeometry(0.55, 0), glowMat('#5eead4', 2.6), 0, 6, 0);
-  g.add(gem);
-  scene.add(g);
-  W.updaters.push((t) => {
-    gem.rotation.y = t * 0.9;
-    gem.rotation.x = t * 0.5;
-    gem.position.y = 6 + Math.sin(t * 1.6) * 0.18;
-  });
-
-  box(-3.3, 3.3, 17.8, 18.2, 6);
-  circle(-2.9, 18, 0.3);
-  circle(2.9, 18, 0.3);
-  interact({ id: 'about', zone: 'about', label: 'Read profile', x: 0, z: 19.8, r: 3.6, object: g });
-}
 
 function buildSkillTree(scene, W, circle, interact) {
   const g = new THREE.Group();
@@ -571,7 +514,7 @@ function buildDataCenter(scene, W, circle, interact) {
     c.font = `700 44px ${MONO}`;
     c.fillText('$ ls ./archive', 30, 80);
     c.font = `500 26px ${MONO}`;
-    c.fillStyle = '#93c5fd';
+    c.fillStyle = '#62b9e9';
     ['fraud-detection/', 'video-summary/', 'text-to-image/', 'face-attendance/', '...'].forEach((s, i) => c.fillText(s, 30, 140 + i * 36));
   });
   const scr = mesh(new THREE.BoxGeometry(1.3, 0.85, 0.08), std('#0f172a'), 0, 1.35, 0);
@@ -771,6 +714,7 @@ function buildBeacon(scene, W, circle, interact) {
 
   // expanding signal waves
   const waves = [];
+  W.signalWaves = waves;
   for (let i = 0; i < 3; i++) {
     const m = new THREE.Mesh(
       new THREE.TorusGeometry(1, 0.04, 6, 48),
@@ -891,7 +835,7 @@ function buildOrbs(scene, W) {
     pillar.position.y = 15 - 1.4;
     g.add(core, shell, pillar);
     scene.add(g);
-    W.orbs.push({ index: i, group: g, core, shell, baseY: y, collected: false, skill: s });
+    W.orbs.push({ index: i, group: g, core, shell, pillar, baseY: y, collected: false, skill: s });
   });
   W.updaters.push((t) => {
     for (const o of W.orbs) {
@@ -941,6 +885,7 @@ function buildCrates(scene, W) {
 function buildScenery(scene, W, rng, circle, quality) {
   // where decorations should NOT go
   const blocked = (x, z, pad) => {
+    if (Math.abs(x)<16 && z>10 && z<33) return true;
     if (Math.hypot(x, z) < 13 + pad) return true;
     if (Math.hypot(x - SPAWN.x, z - SPAWN.z) < 6 + pad) return true;
     if (Math.abs(x) < 2.8 + pad && z > 0 && z < 42) return true;
@@ -962,39 +907,21 @@ function buildScenery(scene, W, rng, circle, quality) {
     return false;
   };
 
-  // pine trees (instanced)
-  const N = 52;
-  const trunk = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.16, 0.26, 1.3, 5), std('#7b5334'), N);
-  const tierGeo = [new THREE.ConeGeometry(1.25, 1.9, 7), new THREE.ConeGeometry(0.95, 1.6, 7), new THREE.ConeGeometry(0.62, 1.3, 7)];
-  const tiers = tierGeo.map((gg) => new THREE.InstancedMesh(gg, std('#ffffff'), N));
-  const greens = ['#2f9e6a', '#38a873', '#278a5b', '#4caf7d', '#2b8f74'];
-  const m4 = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const col = new THREE.Color();
-  let n = 0;
-  for (let tries = 0; tries < 900 && n < N; tries++) {
-    const a = rng() * Math.PI * 2;
-    const r = 12 + Math.sqrt(rng()) * 47;
-    const x = Math.sin(a) * r, z = Math.cos(a) * r;
-    if (blocked(x, z, 0.5)) continue;
-    const s = 0.85 + rng() * 0.8;
-    q.setFromEuler(new THREE.Euler(0, rng() * 6, 0));
-    m4.compose(new THREE.Vector3(x, 0.65 * s, z), q, new THREE.Vector3(s, s, s));
-    trunk.setMatrixAt(n, m4);
-    col.set(greens[Math.floor(rng() * greens.length)]);
-    [1.9, 3.0, 3.95].forEach((y, k) => {
-      m4.compose(new THREE.Vector3(x, y * s, z), q, new THREE.Vector3(s, s, s));
-      tiers[k].setMatrixAt(n, m4);
-      tiers[k].setColorAt(n, col);
-    });
-    circle(x, z, 0.45 * s, 6 * s);
-    n++;
+  // Frame the bridge while leaving the spawn, orbs and roads accessible.
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), col = new THREE.Color();
+  const trees = [[-6.5,16.7,1.42],[-8.25,14.2,2.1],[-12.8,17.5,2.34],[-11,15,1.63],
+    [-13.6,19.8,1.4,true],[-8.95,19.9,1.17,true],[-15.5,23.5,1.74],[-15.5,26.2,1.08],
+    [12.3,18.75,1.15,true],[13,14.38,1.84],[14.7,16.4,1.51],[11.8,11.4,2.12],
+    [-4.86,11,1.91],[-2.6,10.7,2.9],[4.75,9.7,1.7],[-7.35,12,1.46,true],
+    [-9.5,28.8,1.14,true],[-11.6,30.3,1.52],[-12.8,31.9,1.18]];
+  for (let i=0;i<2600 && trees.length<(quality==='high'?139:105);i++){
+    const a=rng()*Math.PI*2, r=12+Math.sqrt(rng())*48;
+    const x=Math.sin(a)*r,z=Math.cos(a)*r;
+    if(blocked(x,z,.55)||trees.some(([tx,tz])=>(x-tx)**2+(z-tz)**2<6))continue;
+    trees.push([x,z,.77+rng()*1.24,rng()<.21]);
   }
-  for (const im of [trunk, ...tiers]) {
-    im.count = n;
-    im.castShadow = im.receiveShadow = true;
-    scene.add(im);
-  }
+  meadow(scene,trees);
+  groves(scene,W,trees);
 
   // grass tufts + flowers
   const tufts = new THREE.InstancedMesh(new THREE.ConeGeometry(0.09, 0.5, 3), std('#5fae5f'), quality === 'high' ? 700 : 350);
@@ -1025,10 +952,10 @@ function buildScenery(scene, W, rng, circle, quality) {
   const cloudMat = new THREE.MeshStandardMaterial({ color: '#ffffff', flatShading: true, roughness: 1, emissive: '#dbe7f7', emissiveIntensity: 0.25 });
   const puffs = [];
   for (let c = 0; c < 70; c++) {
-    const low = c < 52;
+    const low = c < 62;
     const a = rng() * Math.PI * 2;
     const r = low ? 60 + rng() * 230 : 90 + rng() * 170;
-    const cy = low ? -16 - rng() * 16 : 30 + rng() * 30;
+    const cy = low ? -16 - rng() * 16 : 45 + rng() * 33;
     const cx = Math.sin(a) * r, cz = Math.cos(a) * r;
     const count = 3 + Math.floor(rng() * 4);
     for (let i = 0; i < count; i++) {
