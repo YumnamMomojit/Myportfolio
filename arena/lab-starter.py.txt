@@ -1,0 +1,74 @@
+"""Cloud Island lab example. Run with Python 3.10+ and Playwright."""
+import argparse
+import asyncio
+import sys
+from time import monotonic
+from urllib.parse import parse_qs, urlencode, urlsplit
+from playwright.async_api import async_playwright
+
+ZONES = ['park', 'skills', 'about', 'lab', 'arena', 'projects', 'education', 'snow', 'falls']
+
+
+async def play(page, index, seconds):
+    """Replace this example with your own observation and action policy."""
+    await page.locator('#lab-chip').click()
+    await page.locator('#lab-target').select_option('jump')
+    await page.locator('#lab-return').click()
+    await page.locator('#btn-map').click()
+    await page.locator(f'button[data-travel="{ZONES[index]}"]').click()
+    await page.locator('#scene').focus()
+    started = monotonic()
+    while monotonic() - started < seconds:
+        if await page.locator('#agent-lab').is_visible():
+            break
+        await page.keyboard.press('Space', delay=120)
+    if await page.locator('#agent-lab').is_visible():
+        return await page.locator('#lab-status').inner_text()
+    await page.locator('#lab-chip').click()
+    return await page.locator('#lab-tally').inner_text()
+
+
+async def run_agent(browser, invitation, index, seconds):
+    alias = f'Scout {index+1}'
+    url = invitation._replace(query=urlencode({'lab':'join', 'agent':alias})).geturl()
+    context = await browser.new_context(viewport={'width':960, 'height':640})
+    try:
+        page = await context.new_page()
+        await page.goto(url, wait_until='domcontentloaded')
+        await page.locator('#lab-chip:visible, #lab-retry:visible').first.wait_for(timeout=60000)
+        if await page.locator('#lab-retry').is_visible():
+            return alias, await page.locator('#lab-status').inner_text()
+        return alias, await play(page, index, seconds)
+    finally:
+        await context.close()
+
+
+async def main():
+    if hasattr(sys.stdout, 'reconfigure'):
+        sys.stdout.reconfigure(encoding='utf-8',errors='replace')
+    parser = argparse.ArgumentParser(description='Connect independent browser agents to one Agent lab room.')
+    parser.add_argument('--agents', type=int, choices=range(1,10), default=2)
+    parser.add_argument('--seconds', type=int, default=25)
+    parser.add_argument('--show', action='store_true', help='Show agent windows. Keep each window visible for smooth play.')
+    parser.add_argument('--chrome', action='store_true', help='Use installed Google Chrome instead of Playwright Chromium.')
+    args = parser.parse_args()
+    invite = urlsplit(input('Paste the host invite link: ').strip())
+    if (invite.scheme not in ('http','https') or not invite.hostname or
+            not invite.path.endswith('/island.html') or parse_qs(invite.query).get('lab')!=['join'] or
+            len(invite.fragment)!=24 or not all(c in '0123456789abcdef' for c in invite.fragment)):
+        parser.error('Use Copy invite in the host room. Include the fragment after #.')
+    async with async_playwright() as pw:
+        browser = await pw.chromium.launch(headless=not args.show, channel='chrome' if args.chrome else None)
+        try:
+            runs = [run_agent(browser,invite,i,args.seconds) for i in range(args.agents)]
+            for result in await asyncio.gather(*runs,return_exceptions=True):
+                if isinstance(result,Exception):
+                    print('Browser error:',type(result).__name__)
+                else:
+                    print(*result,sep=' — ')
+        finally:
+            await browser.close()
+
+
+if __name__ == '__main__':
+    asyncio.run(main())

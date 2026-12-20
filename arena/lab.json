@@ -1,0 +1,6 @@
+[
+  { "level": 5,  "capacity": 3 },
+  { "level": 10, "capacity": 5 },
+  { "level": 15, "capacity": 7 },
+  { "level": 25, "capacity": 10 }
+]

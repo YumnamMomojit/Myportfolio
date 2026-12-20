@@ -23,14 +23,18 @@ const canvas = $('#scene');
 const isTouch = matchMedia('(pointer: coarse)').matches;
 
 // ------------------------------------------------------------------ persistence
-const raceMode = new URLSearchParams(location.search).get('race');
+const params = new URLSearchParams(location.search);
+const raceMode = params.get('race');
 const competing = ['practice','ranked'].includes(raceMode);
+const joining = !competing && params.get('lab') === 'join';
+let labMode = joining || (!competing && params.get('lab') === '1');
+let lab;
 let race;
 const SAVE_KEY = 'cloud-island-progress-v1';
 const SETTINGS_KEY = 'cloud-island-settings-v1';
 const freshState = () => ({ xp: 0, visited: [], orbs: [], opened: [], achievements: [], tasks: {}, done: [], gems: [], puzzles: [], islands: [], riddles: [], certs: [], calendar: [], goldFound: [], goldSpent: 0, crafted: [] });
 function load(key, fallback) {
-  if (competing) return fallback;
+  if (competing || joining) return fallback;
   try {
     const v = JSON.parse(localStorage.getItem(key));
     return v ? { ...fallback, ...v } : fallback;
@@ -39,7 +43,7 @@ function load(key, fallback) {
   }
 }
 function save(key, value) {
-  if (competing) return;
+  if (competing || joining || (labMode && key === SETTINGS_KEY)) return;
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
@@ -48,7 +52,7 @@ function save(key, value) {
 }
 let state = load(SAVE_KEY, freshState());
 const settings = load(SETTINGS_KEY, { quality: isTouch ? 'low' : 'high', muted: false, explorer: '' });
-if (competing) Object.assign(settings, {quality:'low', muted:true});
+if (competing || labMode) Object.assign(settings, {quality:'low', muted:true});
 const persist = () => save(SAVE_KEY, state);
 
 const ACHIEVEMENTS = {
@@ -251,13 +255,17 @@ function setExplorer(name) {
   settings.explorer = cleanName(name);
   save(SETTINGS_KEY, settings);
   W.explorerName = settings.explorer;
-  UI.setExplorer(settings.explorer);
+  setTag(lab?.identity());
+}
+function setTag(identity) {
+  UI.setExplorer(identity?.alias ?? settings.explorer);
   if (nameTag) {
     player.rig.root.remove(nameTag);
     nameTag.material.map.dispose();
     nameTag.material.dispose();
   }
-  nameTag = makeLabel(settings.explorer || 'Guest', { accent: '#5eead4', height: 0.3 });
+  player.setColor(identity?.color);
+  nameTag = makeLabel(identity?.name || settings.explorer || 'Guest', { accent: identity?.color || '#5eead4', height: 0.3 });
   nameTag.position.y = 3.0;
   player.rig.root.add(nameTag);
 }
@@ -411,7 +419,7 @@ function closeOverlay() {
 }
 
 // dev aid: open the page with ?debug to inspect the game from the console
-if (!competing && new URLSearchParams(location.search).has('debug')) window.__island = {
+if (!competing && !joining && new URLSearchParams(location.search).has('debug')) window.__island = {
   player, W, A, islands, get state() { return state; },
   // render one 1600×900 frame, optionally from a given camera (for checking scenes)
   shot(view) {
@@ -446,6 +454,7 @@ function grantXP(n) {
       if (I.req > before && I.req <= after) setTimeout(() => UI.toast(`🔓 ${I.name} unlocked!`, `Travel there by ${I.via}`, 'achieve', I.icon), 1400);
     }
     W.setLevel(after, state);
+    lab?.levelChanged(before, after);
   }
   awardCerts();
   persist();
@@ -1115,7 +1124,7 @@ $('#btn-quality').addEventListener('click', () => {
   UI.toast(`Graphics: ${settings.quality === 'high' ? 'High (bloom on)' : 'Low (faster)'}`, '', 'info', '⚙');
 });
 $('#btn-reset').addEventListener('click', () => {
-  if (competing) return;
+  if (competing || joining) return;
   state = freshState();
   persist();
   location.reload();
@@ -1126,13 +1135,18 @@ $('.q-head').addEventListener('click', (e) => {
   e.currentTarget.setAttribute('aria-expanded', String(!q.classList.contains('collapsed')));
 });
 
-// start: optional explorer name, or play as a guest
+// Human mode starts immediately. Only Agent mode installs the room controls.
 $('#explorer-name').value = settings.explorer;
-$('#name-form').addEventListener('submit', (e) => {
-  e.preventDefault();
-  startGame($('#explorer-name').value);
-});
-$('#btn-guest').addEventListener('click', () => startGame(''));
+if (!competing && !labMode) {
+  const level = UI.levelOf(state.xp);
+  if (level >= 5) $('#agent-hint').textContent = `Spawn agents · LV ${level}`;
+  $('#btn-agent').addEventListener('click', enterAgentMode);
+  $('#name-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    startGame($('#explorer-name').value);
+  });
+  $('#btn-guest').addEventListener('click', () => startGame($('#name-form').hidden ? '' : $('#explorer-name').value));
+}
 $('#rename-form').addEventListener('submit', (e) => {
   e.preventDefault();
   setExplorer($('#rename-input').value);
@@ -1144,17 +1158,18 @@ function startGame(name) {
   $('#rename-input').value = settings.explorer;
   sound.unlock();
   $('#start').classList.add('hidden');
+  $('#change-mode').hidden = competing || labMode;
   $('#hud').classList.remove('hidden');
   if (isTouch) $('#touch-ui').classList.remove('hidden');
   $('#prompt kbd').textContent = isTouch ? 'TAP' : 'E';
-  mode = competing ? 'play' : 'intro';
+  mode = competing || labMode ? 'play' : 'intro';
   introT = 0;
   // if the tab is hidden during the intro (no animation frames), still hand over control
   setTimeout(() => { if (mode === 'intro') mode = 'play'; }, 2200);
   camYaw = 0;
   canvas.focus({ preventScroll: true });
   UI.updateHUD(state, TOTALS);
-  if (competing) return;
+  if (competing || labMode) return;
   setTimeout(() => {
     const who = settings.explorer || 'Guest';
     if (state.xp > 0) UI.toast(`Welcome back, ${who}!`, 'Your island progress was restored', 'info', '💾');
@@ -1469,6 +1484,7 @@ function mapData() {
     zones: ZONES.map((z) => ({ ...z, visited: state.visited.includes(z.id) })),
     orbs: W.orbs.filter((o) => !o.collected).map((o) => ({ x: o.group.position.x, z: o.group.position.z, color: o.skill.color })),
     player: player.pos,
+    peers: lab?.mapPeers(),
     yaw: player.yaw,
     islandR: ISLAND_R,
     islands: ISLANDS.map((I) => ({ x: I.c[0], z: I.c[1], r: I.r, name: I.name, icon: I.icon, color: I.color, locked: UI.levelOf(state.xp) < I.req })),
@@ -1505,6 +1521,7 @@ function tick(dt) {
     sound.water(0);
   }
   for (const u of W.updaters) u(t, dt);
+  lab?.animate(dt);
   W.sun.position.copy(player.pos).addScaledVector(W.sunDir, 90);
   W.sun.target.position.copy(player.pos);
   W.sun.target.updateMatrixWorld();
@@ -1543,11 +1560,11 @@ addEventListener('resize', () => {
 function noWebGL() {
   document.getElementById('loader')?.classList.add('hidden');
   document.getElementById('start')?.classList.add('hidden');
-  if (competing) {
+  if (competing || labMode) {
     const loader = document.getElementById('loader');
     loader.classList.remove('hidden');
     loader.querySelector('.spinner').remove();
-    loader.querySelector('p').textContent='This run needs WebGL. Enable graphics acceleration or use another browser.';
+    loader.querySelector('p').textContent='This game needs WebGL. Enable graphics acceleration or use another browser.';
     loader.querySelector('a').href='./arena/index.html';
     loader.querySelector('a').textContent='Back to Agent Arena';
     return;
@@ -1592,7 +1609,51 @@ if (competing) {
     $('#loader a').href = './arena/index.html';
     $('#loader a').textContent = 'Back to Agent Arena';
   }
+} else if (labMode) {
+  await enterAgentMode();
 } else {
   $('#loader').classList.add('hidden');
   $('#start').classList.remove('hidden');
+}
+
+async function enterAgentMode() {
+  if (competing || mode !== 'attract' || lab) return;
+  $('#start').classList.add('hidden');
+  $('#loader').classList.remove('hidden');
+  $('#loader p').textContent = 'Opening Agent mode…';
+  try {
+    const { installLab } = await import('../arena/lab.js');
+    lab = installLab({
+      scene, world: W, player, canvas, state: () => state, setTag, levelOf: UI.levelOf, toast: UI.toast,
+      spawnAgent(agent, pos) {
+        state.xp = agent.xp;
+        W.setLevel(UI.levelOf(state.xp), state);
+        player.place(pos.x, 0, pos.z);
+        camTarget.copy(player.pos).y += 1.5;
+        startGame(agent.alias);
+      },
+    });
+  } catch (error) {
+    console.error(error);
+    $('#loader .spinner').hidden = true;
+    $('#loader p').textContent = 'Agent mode could not load. Please try again or play solo.';
+    $('#loader a').href = './island.html';
+    $('#loader a').textContent = 'Choose a mode';
+    return;
+  }
+  // Use the same lightweight defaults as a direct lab link without rebuilding
+  // the world, exiting full screen or overwriting the human's preferences.
+  if (!labMode) {
+    labMode = true;
+    settings.quality = 'low';
+    settings.muted = sound.muted = true;
+    applyQuality();
+    syncSoundBtn();
+  }
+  $('#loader').classList.add('hidden');
+  if (joining) await lab.join();
+  else {
+    startGame(settings.explorer);
+    lab.open();
+  }
 }

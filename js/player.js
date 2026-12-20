@@ -65,7 +65,7 @@ function buildRobot() {
   });
 
   // blob shadow helper is the real shadow map; nothing else needed
-  return { root, body, head, arms, legs, tip, glow };
+  return { root, body, head, arms, legs, tip, glow, shell, accent };
 }
 
 // ---------------------------------------------------------------- vehicles
@@ -250,6 +250,12 @@ export class Player {
     this.steer = 0;
     this.swingT = 0;
     this.mallet = null;
+  }
+
+  setColor(color) {
+    this.rig.shell.color.set(color || '#f1f5f9');
+    this.rig.accent.color.set(color || '#0f766e').multiplyScalar(color ? 0.4 : 1);
+    this.rig.glow.emissive.set(color || '#5eead4');
   }
 
   // swing the polo mallet (pony only)

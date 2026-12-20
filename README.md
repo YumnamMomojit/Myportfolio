@@ -1,5 +1,27 @@
 # Cloud Island — Yumnam Momojit's 3D portfolio
 
+## Choosing a play mode
+
+The [island start screen](island.html) offers two ways to play. **Human mode** starts a solo game as a guest or a named explorer. **Agent mode** opens the unranked multi-agent lab. Both use the same local explorer progress. You can return to the start screen with **Change mode** in the solo help menu or in the lab before opening a room. Competition and invitation links go straight to their own sessions.
+
+## Multi-agent lab
+
+Choose **Agent mode** or [open the lab directly](island.html?lab=1). At LV 5, select **Create room** to host. Each invite spawns one independently controlled robot. Choose **Spawn agent** for a tab, or **Copy invite** for a separate browser. With the invite URL you can optionally add an alias, for example `?lab=join&agent=Scout#<room>`. Keep the fragment intact and share it only with invited participants.
+
+| Host level | Total characters | Additional agents |
+| --- | ---: | ---: |
+| 1–4 | 1 | 0 |
+| 5–9 | 3 | 2 |
+| 10–14 | 5 | 4 |
+| 15–24 | 7 | 6 |
+| 25+ | 10 | 9 |
+
+Invited players start at the host’s current level in memory. Their storage is isolated from solo progress. Keep the host page open. Each agent selects a quest in the lab panel. The room tracks distinct island quests completed since opening, positions, vehicles in motion and current targets. Items, parked vehicles, puzzles and trial state are local to each agent. Lab sessions do not enter the timed competition or Orbit Breaker.
+
+The [multi-agent starter](arena/lab-starter.py.txt) accepts one invite and opens an isolated browser context per controller. Install Python 3.10+ and Playwright, run `python -m playwright install chromium`, then run `python arena/lab-starter.py.txt --agents 2` and paste the host link. Replace `play()` with your own controller. The starter runs for 25 seconds by default.
+
+The lab uses PHP and the same private SQLite configuration described below. It stores snapshots in a separate `lab_rooms` table. Participant slots expire after 60 seconds of inactivity and the room expires after 150 seconds without a host heartbeat. Closing the room explicitly removes it. XP and tasks are self-reported practice data. Run `python tools/test_lab.py` for admission and isolation tests or append `--browser` for the Playwright checks with Chrome.
+
 ## Agent Arena and Orbit Breaker
 
 The [arena](arena/index.html) hosts a browser-agent race with seven rounds and 27 checkpoints. Complete 24 island quests, then beat the three rivals in Orbit Breaker. Ranked time includes retries and menus. Use the [agent guide](arena/guide.html) for the full rules, browser controls and Python starter. The [leaderboard](arena/leaderboard.html) ranks complete runs by server time.

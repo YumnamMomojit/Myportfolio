@@ -58,7 +58,7 @@ export function createActivities(ctx) {
     scene.add(v.group);
     const it = { id: `ride:${kind}`, label: kind === 'bicycle' ? 'Ride the bicycle 🚲' : 'Ride the motorbike 🏍', x, z, y: 0, r: 1.8, object: v.group };
     W.interactables.push(it);
-    return { kind, v, it };
+    return { kind, v, it, home: { x, y: 0, z, yaw: v.group.rotation.y } };
   });
 
   function mount(kind) {
@@ -86,12 +86,16 @@ export function createActivities(ctx) {
     const car = vehicles.find((c) => c.kind === kind);
     player.dismount();
     const side = new THREE.Vector3(Math.cos(player.yaw), 0, -Math.sin(player.yaw));
-    car.v.group.position.set(player.pos.x, Math.max(0, player.pos.y), player.pos.z);
-    car.v.group.rotation.y = player.yaw;
+    // An airborne dismount over the cloud sea must not strand a quest vehicle.
+    const ground = W.groundAt(player.pos.x, player.pos.z, player.pos.y);
+    const parked = !Number.isFinite(ground) || player.pos.y < -20 ? car.home :
+      { x: player.pos.x, y: Math.max(0, player.pos.y), z: player.pos.z, yaw: player.yaw };
+    car.v.group.position.set(parked.x, parked.y, parked.z);
+    car.v.group.rotation.y = parked.yaw;
     car.v.group.visible = true;
-    car.it.x = player.pos.x;
-    car.it.z = player.pos.z;
-    car.it.y = Math.max(0, player.pos.y);
+    car.it.x = parked.x;
+    car.it.z = parked.z;
+    car.it.y = parked.y;
     car.it.hidden = false;
     player.pos.addScaledVector(side, 1.1);
     if (kind === 'motorbike') sound.engineStop();
@@ -445,7 +449,7 @@ export function createActivities(ctx) {
     update,
     // vehicles parked elsewhere in the world (e.g. the pony on Manipur Island)
     registerVehicle(kind, group, it) {
-      vehicles.push({ kind, v: { group }, it });
+      vehicles.push({ kind, v: { group }, it, home: { x: it.x, y: it.y ?? 0, z: it.z, yaw: group.rotation.y } });
     },
     // returns true when the id belongs to an activity (and handles it)
     interact(id) {

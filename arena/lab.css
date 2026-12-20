@@ -1,0 +1,62 @@
+#lab-chip {
+  display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;
+  padding:10px 14px; font:600 14px DM,system-ui,sans-serif; gap:3px; color:#fff;
+}
+#lab-chip span { display:flex; align-items:center; gap:8px }
+#lab-chip b { font:600 11px var(--mono); color:#ffe0a5 }
+#lab-chip i { width:8px; height:8px; border-radius:50%; border:1px solid currentColor; color:#ffe0a5 }
+#lab-chip.active i { background:#77f0cc; border-color:#77f0cc; box-shadow:0 0 0 4px #77f0cc21 }
+#lab-chip.active b,#lab-chip:hover span { color:#77f0cc }
+#agent-lab {
+  width:min(490px,calc(100vw - 24px)); max-height:calc(100dvh - 28px); overscroll-behavior:contain;
+  padding:clamp(18px,4vw,28px); border:1px solid #c3ffe52e; border-radius:24px;
+  background:radial-gradient(ellipse at top right,#1d4a42 0%,transparent 44%),#102722;
+  color:#f4fbf8; box-shadow:0 24px 80px #071e2066; font:500 15px/1.5 DM,system-ui,sans-serif;
+}
+#agent-lab::backdrop { background:#03191688; backdrop-filter:blur(5px) }
+#agent-lab [hidden],#lab-status:empty { display:none!important }
+#agent-lab h2 { font:650 36px/1.2 Geist,system-ui,sans-serif; letter-spacing:-1.5px; margin:4px 0 0 }
+#agent-lab p { margin:14px 0; color:#d4e4df }
+#agent-lab header,.lab-head,#lab-roster li,.lab-actions,#lab-tiers,#lab-retry { display:flex; align-items:center; gap:10px }
+#agent-lab header,.lab-head { justify-content:space-between }
+#agent-lab .lab-kicker,.lab-head,#lab-tiers small { font:600 11px/1.4 var(--mono); letter-spacing:1.2px; text-transform:uppercase; color:#9fe8cf }
+#agent-lab button,#agent-lab .lab-primary,#agent-lab select,#agent-lab input {
+  font:inherit; padding:10px 13px; border-radius:11px; background:#ffffff0e; color:inherit;
+  border:1px solid #ffffff33; text-decoration:none; min-height:42px; min-width:0;
+}
+#agent-lab button,#agent-lab .lab-primary { font-weight:650; text-align:center }
+#agent-lab button:hover,#agent-lab a:hover { border-color:#ffdcaa }
+#agent-lab #lab-close { font-size:24px; line-height:1; width:42px; height:42px; padding:0; border-radius:50% }
+#agent-lab .lab-primary { background:#ffcc87; color:#142722; border:0 }
+#agent-lab .lab-primary:hover { background:#ffdfa8 }
+#agent-lab input { flex:1 1 120px }
+#agent-lab input::placeholder { color:#b9cec9 }
+#agent-lab label { font-size:13px; font-weight:650; display:block; margin-bottom:6px }
+#agent-lab select { width:100%; background:#203e37; text-overflow:ellipsis }
+#lab-tiers { align-items:stretch; gap:6px }
+#lab-tiers div { flex:1; padding:12px 0; text-align:center; background:#ffffff0b; border:1px solid #ffffff19; color:#bed3ca; font-size:12px; border-radius:14px }
+#lab-tiers b { display:block; font:650 27px/1.2 Geist,system-ui,sans-serif; margin:5px 0 }
+#lab-tiers .earned { color:#ecfffa; background:#75f4cb16; border-color:#75f4cb8a }
+#agent-lab #lab-level,#agent-lab #lab-status,#lab-summary { color:#ffda9f; font-weight:600 }
+#agent-lab .lab-note { font-size:13px; color:#bed3ca; margin:9px 0 16px }
+#lab-summary { margin:12px 0; font-size:14px }
+#agent-lab #lab-link { width:100%; margin-top:10px; min-height:32px; padding:6px 10px; font:12px var(--mono); color:#c5dbc9 }
+.lab-actions { flex-wrap:wrap }
+.lab-actions>* { flex:auto }
+#lab-entry .lab-actions a { flex:none; font-size:14px; font-weight:600; color:#a6eedb; padding:10px 0; text-underline-offset:3px }
+.lab-head { margin-top:22px }
+#lab-roster { padding:0; margin:7px 0; max-height:clamp(144px,32dvh,320px); overflow-y:auto; scrollbar-width:thin; scrollbar-color:#93afa6 transparent }
+#lab-roster li { padding:10px 0; border-top:1px solid #ffffff20 }
+#lab-roster i { display:grid; place-items:center; flex-shrink:0; width:33px; height:33px; border-radius:50%; background:var(--agent); color:#102722; font:700 14px var(--mono) }
+#lab-roster small { display:block; color:#bed3ca; font-size:13px }
+#lab-roster strong { margin-left:auto; margin-right:6px; color:var(--agent) }
+#lab-roster div { overflow-wrap:anywhere }
+#agent-lab summary { cursor:pointer; color:#9fe8cf; margin-bottom:14px }
+#lab-left { font-size:13px; padding-left:18px; color:#ceded8 }
+#agent-lab #lab-room>.lab-actions { position:sticky; bottom:-1px; padding:10px 0 2px; background:#102722; box-shadow:0 12px 0 #102722 }
+@media (max-width:700px),(max-height:580px) {
+  #lab-chip { padding:7px 10px; font-size:12px }
+  #lab-chip b { font-size:10px }
+  #agent-lab { font-size:14px }
+  #agent-lab .lab-kicker,#lab-tiers small { font-size:10px }
+}

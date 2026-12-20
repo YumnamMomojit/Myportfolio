@@ -658,6 +658,21 @@ export function drawMap(ctx, size, data, { big = false } = {}) {
     ctx.lineTo(X(o.x) - r, Y(o.z));
     ctx.fill();
   }
+  for (const other of data.peers || []) {
+    ctx.beginPath();
+    ctx.arc(X(other.x), Y(other.z), big ? 8 : 5, 0, Math.PI * 2);
+    ctx.fillStyle = other.color;
+    ctx.strokeStyle = '#102522';
+    ctx.lineWidth = 1.5;
+    ctx.fill();
+    ctx.stroke();
+    if (big) {
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillStyle = '#102522';
+      ctx.textAlign = 'center';
+      ctx.fillText(other.slot, X(other.x), Y(other.z)+3.5);
+    }
+  }
   // player arrow
   ctx.save();
   ctx.translate(X(player.x), Y(player.z));
