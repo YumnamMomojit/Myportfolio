@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Workflow desk</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}body{margin:0;color:#f7ffff;font:500 14px/1.25 system-ui,sans-serif}
+main{padding:14px 17px;display:grid;gap:9px}header,.report{display:flex;align-items:center;gap:7px}
+header{font-size:15px;font-weight:650}header i{height:9px;width:9px;background:var(--c);border-radius:50%;box-shadow:0 0 11px color-mix(in srgb,var(--c) 50%,transparent)}
+#role{color:var(--c);font-size:13px}#count{font:600 13px ui-monospace,monospace;margin-left:auto}
+#track{background:#ffffff21;overflow:hidden;height:4px;border-radius:5px}
+#bar{background:var(--c);height:100%;width:0;transition:width .3s}
+#row{color:#dceae9;white-space:nowrap;display:flex;gap:6px;align-items:center;min-height:22px}
+#record{color:#adc8c7;font:600 12px monospace}
+#answer{margin-left:auto;color:var(--c);font-weight:700}
+@media(max-width:338px){main{padding:12px;gap:9px}header{font-size:14px}#row{font-size:12px;gap:4px}#role,#count{font-size:12px}}
+@media(max-width:260px){main{padding:10px 7px;gap:7px}#row{font-size:11px;flex-wrap:wrap}#answer{margin:0}header{gap:4px;flex-wrap:wrap}#record{font-size:11px}#count{font-size:10px}#role{font-size:11px}}
+@media(max-height:84px){main{padding:7px 12px;gap:5px}header{font-size:13px}#row{font-size:12px;min-height:14px}}
+@media(max-height:61px){main{padding:5px 10px;gap:3px}header,#role,#count{font-size:12px}#track{height:2px}#row{font-size:11px}}
+</style>
+<script type="module" src="fwe-seat.js"></script></head>
+<body><main>
+<header><i></i><span id="name"></span><span id="role"></span><span id="count">0 / 10</span></header>
+<div id="track"><div id="bar"></div></div>
+<form id="desk"><div id="row"><span id="record"></span><span id="task">Ready to start</span><output id="answer"></output></div></form>
+</main></body></html>

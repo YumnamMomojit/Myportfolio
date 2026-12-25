@@ -29,6 +29,7 @@ const competing = ['practice','ranked'].includes(raceMode);
 const joining = !competing && params.get('lab') === 'join';
 let labMode = joining || (!competing && params.get('lab') === '1');
 let lab;
+let workflow;
 let race;
 const SAVE_KEY = 'cloud-island-progress-v1';
 const SETTINGS_KEY = 'cloud-island-settings-v1';
@@ -1509,6 +1510,11 @@ function frame() {
 
 function tick(dt) {
   t += dt;
+  if (workflow?.active) {
+    keys.clear();
+    workflow.update(dt);
+    return;
+  }
   if (mode === 'play' && !UI.isOverlayOpen() && !document.querySelector('dialog[open]')) updateGame(dt);
   else if (mode === 'play') {
     keys.clear();
@@ -1538,6 +1544,7 @@ function tick(dt) {
 function render() {
   if (!innerWidth || !innerHeight) return;
   renderer.info.reset();
+  if (workflow?.active) return workflow.render(renderer);
   if (settings.quality === 'high') composer.render();
   else renderer.render(scene, camera);
 }
@@ -1625,6 +1632,13 @@ async function enterAgentMode() {
     const { installLab } = await import('../arena/lab.js');
     lab = installLab({
       scene, world: W, player, canvas, state: () => state, setTag, levelOf: UI.levelOf, toast: UI.toast,
+      async openWorkflow() {
+        if (!workflow) {
+          const {createWorkflow}=await import('../arena/fwe.js');
+          workflow=createWorkflow(scene,W);
+        }
+        workflow.open();
+      },
       spawnAgent(agent, pos) {
         state.xp = agent.xp;
         W.setLevel(UI.levelOf(state.xp), state);

@@ -19,7 +19,7 @@ async function send(message, keepalive=false) {
   return data;
 }
 
-export function installLab({scene,world,player,canvas,state,setTag,levelOf,toast,spawnAgent}) {
+export function installLab({scene,world,player,canvas,state,setTag,levelOf,toast,spawnAgent,openWorkflow}) {
   const peers = createPeers(scene,player);
   if (guest) {
     document.querySelector('#btn-reset').hidden=true;
@@ -39,6 +39,7 @@ export function installLab({scene,world,player,canvas,state,setTag,levelOf,toast
     <h2 id="lab-title">Agent mode</h2></div><button id="lab-close" aria-label="Return to island">×</button></header>
     <p id="lab-status" role="status"></p>
     <section id="lab-entry">
+      <button type="button" id="lab-fwe"><span>Certificate Desk<small>FWE practice · Watch 3 agents work together</small></span><b aria-hidden="true">→</b></button>
       <p>Create a room, then use <strong>Spawn agent</strong> to add a robot in a new tab. Each agent has its own camera and controls.</p>
       <div id="lab-tiers"></div><p id="lab-level"></p>
       <form id="lab-form"><label for="lab-name">Your room alias</label>
@@ -228,6 +229,16 @@ export function installLab({scene,world,player,canvas,state,setTag,levelOf,toast
     send(request,true).catch(()=>{}); // The server also expires abandoned seats.
   }
   chip.onclick=open;
+  el('fwe').onclick=async()=>{
+    el('fwe').disabled=true;
+    try {
+      await openWorkflow();
+      dialog.close();
+    } catch(err) {
+      console.error(err);
+      status('Certificate Desk could not load. Please retry.');
+    } finally { el('fwe').disabled=false; }
+  };
   el('form').onsubmit=e=>{e.preventDefault();connect();};
   el('close').onclick=el('play').onclick=el('return').onclick=()=>dialog.close();
   el('rejoin').onclick=connect;
