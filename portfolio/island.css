@@ -126,3 +126,25 @@
 }
 @media(max-height:510px){#start .island-nav{padding-block:13px}#start .guide{display:none}#start .launch{margin-block:13px 7px}#start .start-card{margin-bottom:10px}#start .sagas{margin-bottom:14px}#start .kicker{font-size:10px}}
 @media(prefers-reduced-motion:reduce){#start .start-card{animation:none}#start button,#start a,#start .mode-arrow{transition:none}}
+
+#hud #btn-full{display:grid;place-items:center;flex:none}
+#hud #btn-full[aria-pressed=true]{background:#fff2;color:#94ffe2}
+.game-pane #hud .hud-tl{left:max(8px,env(safe-area-inset-left));top:max(8px,env(safe-area-inset-top));gap:5px;width:min(232px,calc(100vw - 126px))}
+.game-pane #hud .hud-tr{top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right))}
+.game-pane #hud .player-card{padding:7px 12px}
+.game-pane #hud .pc-info{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.game-pane #hud .avatar,.game-pane #hud .xp-text,.game-pane #hud .xpbar,.game-pane #hud #lvl-title,.game-pane #hud .pts-row small{display:none}
+.game-pane #hud .pc-level{font-size:0}
+.game-pane #hud #lvl{font-size:12px}
+.game-pane #hud .pc-name{flex:1;min-width:50px;font-size:14px}
+.game-pane #hud .pts-row b{font-size:14px}
+.game-pane #hud #minimap{width:100px;height:100px}
+.game-pane #hud #race-hud{padding:7px 12px}
+.game-pane #hud .toolbar{right:max(8px,env(safe-area-inset-right));padding:4px}
+.game-pane #hud .toolbar button{width:36px;height:36px}
+@media(max-width:640px){
+  .race-mode #hud .toolbar{top:164px;max-height:calc(100dvh - 342px - var(--safe-b));scrollbar-width:thin}
+}
+@media(min-width:641px){
+  .game-pane #hud .toolbar{bottom:calc(8px + var(--safe-b))}
+}

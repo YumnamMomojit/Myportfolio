@@ -28,10 +28,12 @@
       }
     }
   </script>
+<link rel="stylesheet" href="css/subscribe.css">
 </head>
 <body>
   <canvas id="scene" tabindex="-1" aria-label="3D world: Cloud Island. Use the classic view (C) for a text version."></canvas>
 
+  <div class="game-display-tip" role="status" hidden></div>
   <!-- Loading -->
   <div id="loader" class="screen">
     <div class="spinner" aria-hidden="true"></div>
@@ -45,9 +47,7 @@
       <a href="./index.html" class="island-back">← Portfolio</a>
       <button type="button" class="arena-link" id="arc-start" aria-haspopup="dialog">Island Arcade</button>
       <button type="button" id="daylight" aria-pressed="false" title="Change the time of day"><span aria-hidden="true">☾</span> Dusk</button>
-      <button type="button" id="island-full" aria-label="Toggle full screen" title="Full screen">
-        <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
-      </button>
+      <button type="button" id="island-full" aria-label="Enter full screen"></button>
     </div>
     <div class="start-card">
       <div class="kicker"><i></i> Yumnam Momojit Singh</div>
@@ -93,6 +93,7 @@
       </ul>
     </div>
     <div class="sagas">
+      <a class="channel-link" href="https://www.youtube.com/@techwithyumnam?sub_confirmation=1" target="_blank" rel="noopener noreferrer" aria-label="Subscribe on YouTube to Tech With Yumnam (opens in a new tab)">Subscribe on YouTube</a>
       <button type="button" data-arcade="orbit"><span>LV 2</span> Orbit Breaker</button>
       <button type="button" data-arcade="desk"><span>LV 5</span> Certificate Desk</button>
     </div>
@@ -136,6 +137,7 @@
     </div>
 
     <div class="toolbar glass" role="toolbar" aria-label="Game options">
+      <button id="btn-full" type="button" aria-label="Enter full screen"></button>
       <button id="btn-map" title="Map & fast travel (M)" aria-label="Open map">🗺</button>
       <button id="btn-classic" title="Classic view (C)" aria-label="Open classic portfolio view">📄</button>
       <button id="btn-sound" title="Sound">🔊</button>
@@ -239,6 +241,7 @@
           <li><span>Drag · Wheel</span>Rotate camera · zoom</li>
           <li><span>Click</span>Open any object or kick a crate</li>
           <li><span><kbd>M</kbd></span>Map &amp; fast travel</li>
+          <li><span><kbd>F</kbd></span>Toggle full screen outside the cube puzzle</li>
           <li><span><kbd>G</kbd> / 🐶</span>Send Buddy the dog to sniff out buried gold (craft with it at the Golden Workshop)</li>
           <li><span><kbd>K</kbd> / 🎓</span>Certificates: view, download, add to your LinkedIn profile or post them</li>
           <li><span>Islands</span>Each outer island teaches one topic through a trial. When you arrive, the way home seals until you complete it: follow the quest card (📜 Briefing, 💡 Hint)</li>

@@ -1,5 +1,6 @@
 import { $, course, fmt, size, islandCount, splitList, html } from './common.js';
 import { loadLevels } from './orbit-engine.js';
+import { bindDisplay } from '../js/display.js';
 import { mountOrbit } from './orbit.js';
 
 async function post(body, leave=false) {
@@ -44,7 +45,10 @@ export async function setupRace(mode, startGame, freeze) {
   document.body.insertAdjacentHTML('beforeend', `
     <section id="staging" class="screen">
       <form class="race-card" id="entry">
-        <a href="${home}">← ${homeName}</a>
+        <div class="race-nav">
+          <a href="${home}">← ${homeName}</a>
+          <button id="race-display" type="button" data-caption aria-label="Enter full screen"></button>
+        </div>
         <h1>${title}<span>.</span></h1>
         <p>Start at level 1. Clear ${islandCount} island quests, then all three Orbit Breaker sectors. The clock runs through menus and retries.</p>
         <div class="race-fields">
@@ -55,9 +59,11 @@ export async function setupRace(mode, startGame, freeze) {
         <div id="entry-error" role="alert"></div>
         <button class="go" id="race-start" type="submit">Start ${ranked?'ranked run':'practice'} <span aria-hidden="true">→</span></button>
         <a class="mode-switch" href="?race=${ranked?'practice':'ranked'}${arcade?'&amp;from=arcade':''}">Switch to ${ranked?'practice':'ranked'}</a>
+        <div class="race-channel"><a class="channel-link" href="https://www.youtube.com/@techwithyumnam?sub_confirmation=1" target="_blank" rel="noopener noreferrer" aria-label="Subscribe on YouTube to Tech With Yumnam (opens in a new tab)">Subscribe on YouTube</a></div>
       </form>
     </section>
     <dialog id="race-panel" class="race-card" aria-labelledby="race-title"></dialog>`);
+  bindDisplay($('#race-display'));
   if(location.protocol==='file:') $('.mode-switch').hidden=true;
   $('.player-card').insertAdjacentHTML('afterend', `<button id="race-hud" type="button" aria-label="Run progress and splits">
       <span>${ranked?'Ranked':'Practice'}</span><time id="race-clock">00:00.0</time><strong id="race-count">0/${size}</strong>

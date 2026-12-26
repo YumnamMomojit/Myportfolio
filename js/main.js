@@ -1,3 +1,4 @@
+import { toggleDisplay, exitPane } from './display.js';
 import { installTour } from './tour.js';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
@@ -874,8 +875,17 @@ function gameKeysBlocked() {
 addEventListener('keydown', (e) => {
   if (document.querySelector('dialog[open]')) return;
   const onControl = e.target.closest?.('button, a, input');
+  if (e.code === 'KeyF' && !e.altKey && !e.ctrlKey && !e.metaKey && !e.repeat &&
+      !cubeMode && !UI.isOverlayOpen() && !e.target.closest?.('input, textarea, select, [contenteditable]')) {
+    e.preventDefault();
+    toggleDisplay();
+    return;
+  }
   if (e.code === 'Escape') {
-    if (!closeOverlay() && cubeMode) exitCube();
+    if (!closeOverlay()) {
+      if (cubeMode) exitCube();
+      else exitPane();
+    }
     return;
   }
   if (mode !== 'play') return;

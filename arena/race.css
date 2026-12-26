@@ -39,3 +39,14 @@
 #race-hud span{font-size:10px}
 }
 @media(max-width:360px){.race-fields{grid-template-columns:1fr}#race-hud span{flex-basis:100%}}
+
+.race-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#race-display{display:inline-flex;align-items:center;gap:7px;border:1px solid #c7cfd3;border-radius:24px;background:#fff;padding:8px 12px;cursor:pointer}
+#race-display:hover,#race-display[aria-pressed=true]{background:#142331;color:white;border-color:#142331}
+#staging{align-items:safe center}
+#entry{margin:auto}
+@media(max-height:620px){
+  #entry{padding-block:18px}
+  #entry h1{margin-top:10px}
+  #entry p{margin:10px 0 14px}
+}

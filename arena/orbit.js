@@ -1,10 +1,9 @@
+import {bindDisplay, toggleDisplay, exitPane} from '../js/display.js';
 import {newRun,advance,steer,STEP,LIMIT,ready} from './orbit-engine.js';
 import {orbitView} from './orbit-view.js';
 
 const icons={
   back:'M20 12H4m7 7-7-7 7-7',
-  full:'M4 9V4h5m6 0h5v5M9 20H4v-5m16 0v5h-5',
-  shrink:'M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5',
   reset:'M4 11a8 8 0 1 1 2 7M4 5v6h6',
   help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Zm-13-3a3 3 0 1 1 5 2c-2 1-2 2-2 3m0 3v.01',
   muted:'M4 9v6h4l5 4V5L8 9Zm13 1 5 5m0-5-5 5',
@@ -13,75 +12,6 @@ const icons={
 const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';
 const allowed=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyW','KeyA','KeyS','KeyD'];
 const pad=n=>String(n).padStart(2,'0');
-
-// Keep the dialog, its help and the ranked progress panel in the same view.
-// Native full screen can be denied even when fullscreenEnabled is true.
-function displayControl(root){
-  const button=root.querySelector('.ob-full'),tip=root.querySelector('.ob-display-tip');
-  const page=document.documentElement;
-  const active=()=>document.fullscreenElement||document.webkitFullscreenElement;
-  const enter=page.requestFullscreen||page.webkitRequestFullscreen;
-  const leave=document.exitFullscreen||document.webkitExitFullscreen;
-  let compact=false,busy=false,timeout;
-  function sync(){
-    const full=!!active();
-    if(full)compact=false;
-    root.classList.toggle('ob-compact',compact);
-    const label=full?'Exit full screen':compact?'Exit compact view':enter?'Enter full screen':'Enter compact view';
-    button.setAttribute('aria-label',label);
-    button.title=label+' (F)';
-    button.innerHTML=icon(full||compact?'shrink':'full');
-    if(!compact)tip.hidden=true;
-  }
-  function useCompact(){
-    if(!root.isConnected||active())return;
-    compact=true;
-    sync();
-    tip.textContent=document.hasFocus()
-      ?'Compact view · Expand your browser window for more room'
-      :'Compact view · Focus the game window to retry full screen';
-    tip.hidden=false;
-    clearTimeout(timeout);
-    timeout=setTimeout(()=>{tip.hidden=true},3500);
-  }
-  async function toggle(){
-    if(busy)return;
-    if(compact){compact=false;sync();return}
-    busy=true;
-    try{
-      if(active())await leave.call(document);
-      else if(enter&&leave){
-        // Ask the host to focus this game during the user's gesture.
-        if(!document.hasFocus())window.focus();
-        await enter.call(page,{navigationUI:'hide'});
-      }
-      else useCompact();
-    }catch(error){
-      console.warn('Orbit Breaker display:',error.name,error.message,document.hasFocus()?'focused':'unfocused');
-      useCompact();
-    }finally{
-      busy=false;
-      sync();
-    }
-  }
-  button.onclick=toggle;
-  document.addEventListener('fullscreenchange',sync);
-  document.addEventListener('webkitfullscreenchange',sync);
-  page.addEventListener('fullscreenerror',useCompact);
-  page.addEventListener('webkitfullscreenerror',useCompact);
-  sync();
-  return {
-    button,toggle,
-    escape(){if(!compact)return false;compact=false;sync();return true},
-    dispose(){
-      clearTimeout(timeout);
-      document.removeEventListener('fullscreenchange',sync);
-      document.removeEventListener('webkitfullscreenchange',sync);
-      page.removeEventListener('fullscreenerror',useCompact);
-      page.removeEventListener('webkitfullscreenerror',useCompact);
-    }
-  };
-}
 
 export function mountOrbit({levels,seed,clock,mode,firstMove,exit,cleared,arcade=false}){
   const root=document.createElement('dialog');
@@ -106,13 +36,13 @@ export function mountOrbit({levels,seed,clock,mode,firstMove,exit,cleared,arcade
       <button class="ob-reset" aria-label="Retry sector">${icon('reset')}</button>
     </div>
     <div id="ob-banner" role="status" hidden></div>
-    <div class="ob-display-tip" role="status" hidden></div>
+    <div class="game-display-tip" role="status" hidden></div>
     <div id="ob-radar" class="ob-sr"></div>
     <dialog class="ob-info">
       <small>Agent Arena &nbsp; / &nbsp; Round 07</small>
       <h2>Orbit Breaker</h2>
       <p>Hold WASD or the arrow keys to run. On a phone, drag anywhere on the field. Release to stop. Your blades keep spinning.</p>
-      <p>Press F or use the corner button for full screen. If your browser blocks it, compact view moves the controls to the edges. Press F again to return.</p>
+      <p>Press F or use the corner button for full screen. If your browser blocks it, the game fills the browser window and moves controls to the edges. Press F again to return.</p>
       <p>Run through glowing orbs to increase blade power. Brush the ring against a truck to wear down its armor. Break any opening and head north.</p>
       <p>Collect the power shown beside ⚡ to break the rival’s shield. Keep the outer edge of your blades on the rival while avoiding its core. Dodge red patrols and leave red circles before impact.</p>
       <p>Each sector gives you three hearts and 90 seconds from your first movement. R restarts this sector. The race clock continues during retries and help.</p>
@@ -120,7 +50,8 @@ export function mountOrbit({levels,seed,clock,mode,firstMove,exit,cleared,arcade
     </dialog>`;
   const canvas=$('canvas'),view=orbitView(canvas);
   document.body.append(root);
-  const display=displayControl(root);
+  const displayButton=$('.ob-full');
+  bindDisplay(displayButton,canvas);
   const help=$('.ob-info'),pressed=new Set(),banner=$('#ob-banner');
   let s,index,locked,dead=false,drag=null,direction=0,start=0,raf,delay,notice='',audio,sound=false,chime=0;
   const stamp=()=>$('#ob-time').textContent=clock();
@@ -209,7 +140,7 @@ export function mountOrbit({levels,seed,clock,mode,firstMove,exit,cleared,arcade
   }
   function onKey(e){
     if(help.open||e.metaKey||e.ctrlKey||e.altKey)return;
-    if(e.code==='KeyF'&&!e.repeat){e.preventDefault();display.toggle();return}
+    if(e.code==='KeyF'&&!e.repeat){e.preventDefault();toggleDisplay();return}
     if(locked)return;
     if(e.code==='KeyR'&&!e.repeat){e.preventDefault();show(index);return}
     if(!allowed.includes(e.code)||e.repeat)return;
@@ -230,7 +161,7 @@ export function mountOrbit({levels,seed,clock,mode,firstMove,exit,cleared,arcade
   };
   canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{if(drag?.id===e.pointerId)clean()};
   const explain=()=>{if(!locked){clean();help.showModal()}};
-  root.oncancel=e=>{e.preventDefault();if(!display.escape()&&!document.fullscreenElement&&!document.webkitFullscreenElement)explain()};
+  root.oncancel=e=>{e.preventDefault();if(!exitPane()&&!document.fullscreenElement&&!document.webkitFullscreenElement)explain()};
   $('.ob-how').onclick=explain;
   $('.ob-info button').onclick=()=>{help.close();canvas.focus()};
   $('.ob-exit').onclick=()=>{clean();exit()};
@@ -247,21 +178,20 @@ export function mountOrbit({levels,seed,clock,mode,firstMove,exit,cleared,arcade
     results(splits,fmt,replay){
       clearInterval(timer);stamp();cancelAnimationFrame(raf);view.hide();
       if(help.open)help.close();
-      const tip=$('.ob-display-tip');
+      const tip=$('.game-display-tip');
       root.innerHTML=`<div class="ob-result">
        <small>Practice complete · 3 / 3</small>
        <h2>Convoy cleared!</h2>
        <p>All three rivals defeated. Times include retries.</p>
        ${splits.map(item=>`<div class="ob-split"><b>${item.name}</b><span>⚡ ${item.power}</span><time>${fmt(item.elapsed,1)}</time></div>`).join('')}
        <button class="ob-primary">Play again</button> ${arcade?'<button class="ob-arcade">Island Arcade →</button>':'<a href="./index.html">Agent Arena →</a>'}</div>`;
-      root.append(display.button,tip);
+      root.append(displayButton,tip);
       if(arcade)$('.ob-arcade').onclick=exit;
       $('.ob-result button').onclick=replay||(()=>location.reload());
       $('.ob-result button').focus();
     },
     close(){
       dead=true;clearInterval(timer);clearTimeout(delay);cancelAnimationFrame(raf);
-      display.dispose();
       window.removeEventListener('blur',clean);audio?.close();view.dispose();root.close();root.remove();
     }
   };

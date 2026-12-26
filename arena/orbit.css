@@ -6,7 +6,7 @@ body:has(.ob-loader),body:has(.ob[open]){background:#526e3a;overflow:hidden;marg
 .ob{--edge:clamp(12px,2.3vw,32px);--glass:linear-gradient(#222b39e6,#111722ed);inset:0;position:fixed;margin:0;padding:0;border:0;width:100%;height:100dvh;max-width:none;max-height:none;overflow:hidden;color:#fff;font:600 16px/1.4 Geist,Arial,sans-serif;background:#526e3a;isolation:isolate;overscroll-behavior:contain;user-select:none}
 .ob::backdrop{background:#526e3a}
 .ob>.ob-full{position:absolute;top:max(12px,env(safe-area-inset-top));right:var(--edge)}
-.ob-display-tip{position:absolute;bottom:max(70px,calc(env(safe-area-inset-bottom) + 60px));left:50%;transform:translateX(-50%);padding:7px 14px;background:#111722ec;color:#fff;border-radius:14px;max-width:90%;width:max-content;text-align:center;font-size:13px;pointer-events:none}
+.game-display-tip{position:fixed;z-index:1000;font:600 13px/1.35 Geist,Arial,sans-serif;color:white;bottom:max(70px,calc(env(safe-area-inset-bottom) + 60px));left:50%;transform:translateX(-50%);padding:7px 14px;background:#111722ec;color:#fff;border-radius:14px;max-width:90%;width:max-content;text-align:center;font-size:13px;pointer-events:none}
 .ob [hidden]{display:none!important}
 .ob button,.ob a{font:inherit;cursor:pointer;text-decoration:none}
 .ob button{display:grid;place-items:center;width:42px;height:42px;color:#fff;border-radius:50%;background:var(--glass);border:1.5px solid #ffffff70;box-shadow:0 2px 0 #0c132489;padding:0;touch-action:manipulation}
@@ -76,29 +76,29 @@ body:has(.ob-loader),body:has(.ob[open]){background:#526e3a;overflow:hidden;marg
 }
 /* In embedded browsers, keep controls clear of the action even if the host
    won't let the document leave its pane. Keep all timing and danger cues. */
-.ob.ob-compact{--edge:10px}
-.ob-compact .ob-top,.ob-compact .ob-bottom{gap:5px}
-.ob-compact .ob-top{top:max(6px,env(safe-area-inset-top))}
-.ob-compact .ob-bottom{bottom:max(6px,env(safe-area-inset-bottom))}
-.ob-compact .ob-top button,.ob-compact .ob-reset{width:clamp(28px,5vw,36px);height:clamp(28px,5vw,36px)}
-.ob-compact .ob-top h1{font-size:clamp(14px,2.2vw,17px)}
-.ob-compact .ob-times time,.ob-compact .ob-counter strong{font-size:16px}
-.ob-compact .ob-times small,.ob-compact #ob-number{font-size:9px}
-.ob-compact .ob-vitals,.ob-compact #ob-goal{top:max(46px,calc(env(safe-area-inset-top) + 40px));padding:4px 9px;font-size:12px;gap:5px}
-.ob-compact #ob-hearts,.ob-compact #ob-power{font-size:15px}
-.ob-compact #ob-message{padding:6px 10px;font-size:12px}
+.game-pane .ob{--edge:10px}
+.game-pane .ob .ob-top,.game-pane .ob .ob-bottom{gap:5px}
+.game-pane .ob .ob-top{top:max(6px,env(safe-area-inset-top))}
+.game-pane .ob .ob-bottom{bottom:max(6px,env(safe-area-inset-bottom))}
+.game-pane .ob .ob-top button,.game-pane .ob .ob-reset{width:clamp(28px,5vw,36px);height:clamp(28px,5vw,36px)}
+.game-pane .ob .ob-top h1{font-size:clamp(14px,2.2vw,17px)}
+.game-pane .ob .ob-times time,.game-pane .ob .ob-counter strong{font-size:16px}
+.game-pane .ob .ob-times small,.game-pane .ob #ob-number{font-size:9px}
+.game-pane .ob .ob-vitals,.game-pane .ob #ob-goal{top:max(46px,calc(env(safe-area-inset-top) + 40px));padding:4px 9px;font-size:12px;gap:5px}
+.game-pane .ob #ob-hearts,.game-pane .ob #ob-power{font-size:15px}
+.game-pane .ob #ob-message{padding:6px 10px;font-size:12px}
 @media(max-width:383px){
-  .ob.ob-compact{--edge:6px}
-  .ob-compact .ob-top{gap:3px}
-  .ob-compact .ob-times{margin-right:0}
-  .ob-compact .ob-times time{font-size:14px}
-  .ob-compact .ob-times small,.ob-compact #ob-number{font-size:8px}
+  .game-pane .ob{--edge:6px}
+  .game-pane .ob .ob-top{gap:3px}
+  .game-pane .ob .ob-times{margin-right:0}
+  .game-pane .ob .ob-times time{font-size:14px}
+  .game-pane .ob .ob-times small,.game-pane .ob #ob-number{font-size:8px}
 }
 @media(min-width:740px){
-  .ob-compact[open]:has(.ob-top){display:flex;align-items:flex-start;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
-  .ob-compact .ob-top{display:contents}
-  .ob-compact .ob-top>*{position:relative}
-  .ob-compact .ob-vitals,.ob-compact #ob-goal{position:relative;inset:auto;height:36px}
-  .ob-compact .ob-vitals{margin-left:auto}
-  .ob-compact .ob-times,.ob-compact .ob-audio,.ob-compact .ob-how,.ob-compact .ob-full{order:1}
+  .game-pane .ob[open]:has(.ob-top){display:flex;align-items:flex-start;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) 0 max(10px,env(safe-area-inset-left))}
+  .game-pane .ob .ob-top{display:contents}
+  .game-pane .ob .ob-top>*{position:relative}
+  .game-pane .ob .ob-vitals,.game-pane .ob #ob-goal{position:relative;inset:auto;height:36px}
+  .game-pane .ob .ob-vitals{margin-left:auto}
+  .game-pane .ob .ob-times,.game-pane .ob .ob-audio,.game-pane .ob .ob-how,.game-pane .ob .ob-full{order:1}
 }

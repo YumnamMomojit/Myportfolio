@@ -1,3 +1,4 @@
+import { bindDisplay } from './display.js';
 import * as THREE from 'three';
 import { mulberry32 } from './utils.js';
 
@@ -52,14 +53,8 @@ export function installTour(scene,W,reduceMotion) {
     $('#choose-name').textContent=f.hidden?'Use a name':'Cancel';
     if(!f.hidden)$('#explorer-name').focus();
   };
-  const full=$('#island-full');
-  full.hidden=!document.fullscreenEnabled;
-  full.onclick=async()=>{
-    try{
-      if(document.fullscreenElement)await document.exitFullscreen();
-      else await document.documentElement.requestFullscreen();
-    }catch{full.title='Use your browser’s full screen control'}
-  };
+  bindDisplay($('#island-full'));
+  bindDisplay($('#btn-full'), $('#scene'));
   // Fade the light itself. The same scene remains interactive after play begins.
   const sky=W.sky.material.uniforms,hemi=scene.children.find(o=>o.isHemisphereLight);
   const channels=[
