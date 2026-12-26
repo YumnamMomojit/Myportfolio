@@ -1,0 +1,84 @@
+#island-arcade,#arc-course{box-sizing:border-box;position:fixed;inset:0;margin:auto;padding:0;color:#f1fffa;border:1px solid #abffed3b;background:#092228;font:500 15px/1.4 DM,system-ui,sans-serif;max-width:none;max-height:none;overscroll-behavior:contain}
+#island-arcade{--a:#88f4d5;width:min(844px,96vw);max-height:94dvh;border-radius:24px;box-shadow:0 32px 100px #001b24a6;overflow:auto;scrollbar-width:thin;scrollbar-color:#7cb4b9 #142c33}
+#island-arcade::backdrop,#arc-course::backdrop{background:#00151ca8;backdrop-filter:blur(6px)}
+#island-arcade *{box-sizing:border-box}
+#island-arcade header,#arc-course header{display:flex;align-items:center;gap:14px;padding:18px 22px;border-bottom:1px solid #fff2}
+#island-arcade h2,#island-arcade h3{margin:0;letter-spacing:-.045em;font:740 25px/1.14 Geist,Arial,sans-serif}
+#island-arcade h2{display:flex;align-items:center;gap:11px}
+#island-arcade svg,#arc-toggle svg{stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;fill:none;width:17px;height:17px;flex:none}
+#island-arcade h2 svg{width:31px;height:31px;color:var(--a)}
+#arc-stats{margin-left:auto;font:650 13px DM,Arial,sans-serif;color:var(--a);white-space:pre}
+#island-arcade button,#arc-course button{display:flex;align-items:center;justify-content:center;gap:10px;border-radius:12px;cursor:pointer;padding:0 14px;background:#ffffff0a;color:inherit;border:1px solid #ffffff21;font:650 15px/1.25 DM,Arial,sans-serif;min-height:42px;touch-action:manipulation}
+#island-arcade button:hover,#arc-course button:hover{background:#ffffff16;border-color:#baf5e6a1}
+#island-arcade button:focus-visible,#arc-course button:focus-visible{outline:2px solid #ffc16d;outline-offset:2px}
+#island-arcade #arc-close{border:none;border-radius:50%;padding:0;width:36px;min-height:36px;font:24px/1 Arial,sans-serif;background:#ffffff12}
+#island-arcade .arc-layout{display:grid;grid-template-columns:minmax(230px,39%) 1fr;gap:22px;padding:20px 22px 24px}
+#island-arcade nav{display:flex;flex-direction:column;gap:6px}
+#island-arcade nav button{width:100%;flex:1;min-height:52px;text-align:left;justify-content:flex-start;letter-spacing:-.015em;border-color:transparent}
+#island-arcade nav button span{font:750 11px/1.1 Geist,Arial,sans-serif;color:#94eed5;white-space:nowrap}
+#island-arcade nav button b,#island-arcade nav button svg{margin-left:auto;color:#a1f1d9}
+#island-arcade nav button b{font-size:22px}
+#island-arcade .arc-locked{color:#c1d0d6}
+#island-arcade .arc-locked span,#island-arcade .arc-locked svg{color:#9bb2bc}
+#island-arcade nav [aria-pressed=true]{background:#164c49;color:#f9fffb;border-color:#7feacb9e}
+#island-arcade nav [aria-pressed=true] span{color:#95f9da}
+#island-arcade .arc-detail{display:flex;min-width:0;flex-direction:column}
+#island-arcade canvas{position:static;display:block;width:100%;height:auto;aspect-ratio:200/78;border-radius:14px;image-rendering:pixelated}
+#arc-info{padding:15px 0 16px}
+#arc-info small{display:block;color:#ffd497;font:720 11px/1.4 Geist,Arial,sans-serif;text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px}
+#island-arcade h3{font-size:29px}
+#arc-info p{color:#c3d7dc;font-size:15px;line-height:1.45;margin:7px 0 0}
+#arc-controls{margin-top:auto;display:flex;flex-direction:column;gap:9px}
+#arc-controls .arc-lock{display:flex;align-items:center;gap:6px;color:#ffce8e;font-size:14px;margin:0}
+#arc-controls>button:first-of-type,#arc-course button{background:var(--a,#88f4d5);color:#082b28;border-color:transparent;font-weight:760}
+#arc-controls>button:first-of-type:hover,#arc-course button:hover{background:#bdfbe8}
+#arc-controls .arc-links{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+#arc-controls .arc-links button{font-size:12px;padding:0 2px;min-height:36px;border-radius:9px}
+#arc-error:not(:empty){padding-top:10px;color:#ffb3a4}
+#island-arcade[aria-busy=true]{cursor:progress}
+#island-arcade[aria-busy=true] button{pointer-events:none;opacity:.65}
+#arc-course{background:#0c292e;border:0;width:100%;height:100dvh;overflow:hidden}
+#arc-course[open]{display:flex;flex-direction:column}
+#arc-course header{padding:7px 13px;font:650 15px Geist,Arial,sans-serif}
+#arc-course button{font-size:13px;min-height:34px;white-space:nowrap}
+#arc-course iframe{flex:1;min-height:0;border:0;width:100%;background:#0c292e}
+#hud #arc-toggle{gap:6px;border-radius:18px;color:#b0ffe3;background:#08282aeb;display:flex;align-items:center;justify-content:center;font:700 14px DM,Arial,sans-serif;border:1px solid #91ead1a0;padding:6px 13px;pointer-events:auto}
+#arc-toggle svg{width:20px;height:20px}
+#hud #arc-toggle:hover{color:#fff}
+#start .sagas button{font-size:14px;color:#f0faf7}
+#start .sagas button:hover{text-decoration:underline;text-underline-offset:4px}
+#start .sagas button span{color:#ffca98;font-size:12px;font-weight:750;margin-right:4px}
+#agent-lab #lab-fwe[data-locked]{background:#21383d;color:#f2fffe;box-shadow:inset 0 0 0 1px #b7d6dc45}
+#agent-lab #lab-fwe[data-locked] small{color:#ffd399}
+@media(max-width:700px){
+  #island-arcade{max-height:96dvh;width:min(96vw,470px);border-radius:18px}
+  #island-arcade header{padding:12px 14px;gap:8px}
+  #island-arcade h2{font-size:20px;gap:6px}
+  #island-arcade h2 svg{width:23px;height:23px}
+  #arc-stats{font-size:11px}
+  #island-arcade #arc-close{width:32px;min-height:32px}
+  #island-arcade .arc-layout{display:flex;flex-direction:column-reverse;padding:12px 14px 16px;gap:14px}
+  #island-arcade nav{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  #island-arcade nav button{font-size:13px;gap:4px;min-height:49px;position:relative;display:block;padding:5px 9px}
+  #island-arcade nav button span{display:block;margin-bottom:3px;font-size:10px}
+  #island-arcade nav button svg,#island-arcade nav button b{position:absolute;top:5px;right:8px;width:13px;height:13px;font-size:14px;line-height:12px}
+  #island-arcade nav button:last-child{grid-column:1/-1}
+  #island-arcade canvas{max-height:17dvh;object-fit:cover}
+  #island-arcade h3{font-size:24px}
+  #arc-info{padding:10px 0}
+  #arc-info p{margin-top:5px;font-size:14px}
+  #arc-controls .arc-links button{font-size:11px}
+  #start .sagas button{font-size:12px}
+  #hud #arc-toggle{padding:4px 9px;font-size:12px}
+}
+@media(max-width:385px){#island-arcade h2 svg{display:none}#arc-stats{white-space:normal;max-width:85px}#island-arcade nav button{font-size:12px}}
+@media(max-height:650px){#island-arcade .arc-layout{padding-block:12px}#island-arcade header{padding-block:10px}#island-arcade canvas{max-height:20dvh;object-fit:cover}#island-arcade nav button{min-height:44px}#arc-info{padding:9px 0}#arc-info p{font-size:14px}}
+@media(max-width:640px){
+  #hud #arc-toggle{position:fixed;top:158px;right:12px;padding:5px 9px;min-height:32px}
+  #hud .toolbar{top:198px;max-height:calc(100dvh - 385px);min-height:100px;overflow-y:auto;scrollbar-width:none}
+  #hud .toolbar button{flex:none}
+}
+@media(max-height:500px) and (min-width:641px){
+  #hud #minimap{width:88px;height:88px}
+  #hud #arc-toggle{padding:4px 10px}
+}

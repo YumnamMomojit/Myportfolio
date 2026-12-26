@@ -17,7 +17,9 @@
   <link rel="stylesheet" href="arena/race.css" />
   <link rel="stylesheet" href="arena/lab.css" />
   <link rel="stylesheet" href="arena/fwe.css" />
+  <link rel="stylesheet" href="arena/fwe-command.css" />
   <link rel="stylesheet" href="arena/orbit.css" />
+  <link rel="stylesheet" href="portfolio/arcade.css" />
   <script type="importmap">
     {
       "imports": {
@@ -41,7 +43,7 @@
   <div id="start" class="screen hidden">
     <div class="island-nav">
       <a href="./index.html" class="island-back">← Portfolio</a>
-      <a href="./arena/index.html" class="arena-link">Agent Arena ↗</a>
+      <button type="button" class="arena-link" id="arc-start" aria-haspopup="dialog">Island Arcade</button>
       <button type="button" id="daylight" aria-pressed="false" title="Change the time of day"><span aria-hidden="true">☾</span> Dusk</button>
       <button type="button" id="island-full" aria-label="Toggle full screen" title="Full screen">
         <svg viewBox="0 0 24 24" width="18" height="18" stroke="currentColor" stroke-width="2" fill="none"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
@@ -50,7 +52,7 @@
     <div class="start-card">
       <div class="kicker"><i></i> Yumnam Momojit Singh</div>
       <h1>Cloud Island<span>.</span></h1>
-      <p class="guide">Explore 13 zones and tackle 24 quests on your own or with a team of browser agents.</p>
+      <p class="guide">Explore 13 zones, tackle 24 quests and unlock arcade games as you level up.</p>
       <div class="launch" role="group" aria-label="Choose how to play">
         <button type="button" id="btn-agent" aria-haspopup="dialog" aria-describedby="agent-hint" aria-labelledby="agent-title">
           <svg class="mode-icon" aria-hidden="true" viewBox="0 0 32 32">
@@ -90,8 +92,10 @@
         <li><kbd>M</kbd> map</li>
       </ul>
     </div>
-    <div class="sagas"><a id="btn-course-start" href="./courses/ai-engineer/">AI Engineer Saga ↗</a>
-      <a id="btn-agentic-start" href="./courses/agentic-ai/">Agentic AI Saga ↗</a></div>
+    <div class="sagas">
+      <button type="button" data-arcade="orbit"><span>LV 2</span> Orbit Breaker</button>
+      <button type="button" data-arcade="desk"><span>LV 5</span> Certificate Desk</button>
+    </div>
     <div id="reel-nav" hidden>
       <div class="scene-caption"><span id="scene-count"></span><h2 id="scene-name"></h2></div>
       <div class="tour-buttons">
@@ -240,8 +244,9 @@
           <li><span>Islands</span>Each outer island teaches one topic through a trial. When you arrive, the way home seals until you complete it: follow the quest card (📜 Briefing, 💡 Hint)</li>
           <li><span><kbd>P</kbd> / 📸</span>Snapshot: a shareable picture of your view (or a selfie with Buddy) with your score and level</li>
           <li><span><kbd>C</kbd></span>Classic (text) portfolio</li>
-          <li><span>🍬</span>AI Engineer Saga: a playable 39-level course — find the giant candy at the AI Learning Lab</li>
-          <li><span>🤖</span>Agentic AI Saga: a playable 40-chapter course with part certificates and a GitHub-verified final project — find the green robot at the AI Learning Lab</li>
+          <li><span>🎮</span>Open Island Arcade with B or visit the cabinet left of spawn. Earn XP from quests and new zones to unlock games at levels 2–6.</li>
+          <li><span>🍬</span>AI Engineer Saga opens at level 3. Find the giant candy at the AI Learning Lab.</li>
+          <li><span>🤖</span>Agentic AI Saga opens at level 4. Find the green robot at the AI Learning Lab.</li>
           <li><span><kbd>Esc</kbd></span>Close windows</li>
           <li><span>Riding</span><kbd>W</kbd>/<kbd>S</kbd> throttle &amp; brake · <kbd>A</kbd>/<kbd>D</kbd> steer · <kbd>Shift</kbd> boost · <kbd>E</kbd> get off</li>
           <li><span>Basketball</span>Take a ball from the rack, face the hoop, press <kbd>E</kbd> to shoot</li>

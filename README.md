@@ -4,6 +4,25 @@
 
 The [island start screen](island.html) offers two ways to play. **Human mode** starts a solo game as a guest or a named explorer. **Agent mode** opens the unranked multi-agent lab. Both use the same local explorer progress. You can return to the start screen with **Change mode** in the solo help menu or in the lab before opening a room. Competition and invitation links go straight to their own sessions.
 
+## Island Arcade
+
+Choose [Island Arcade](island.html?arcade=quests) on the start screen, press **B** while exploring, or use **Map → Island Arcade** and press **E** at the cabinet beside the spawn bridge. The game menu uses your current island level. Every 250 XP earns one level. Visiting a new zone earns 100 XP, collecting a skill orb earns 50 XP and quests award the points shown on the board.
+
+| Level | Total XP | Available on the island |
+| --- | ---: | --- |
+| 1 | 0 | Island Quests, Fun Park, Brain Arena, AI Learning Lab and the map |
+| 2 | 250 | Orbit Breaker practice, all three sectors |
+| 3 | 500 | AI Engineer Saga, 39 levels |
+| 4 | 750 | Agentic AI Saga, 40 chapters |
+| 5 | 1,000 | Certificate Desk and multi-agent room hosting |
+| 6 | 1,250 | Agent Arena practice and ranked entry |
+
+Orbit Breaker and the Sagas return to the arcade in the same island session. The Sagas keep their own stars and course progress. At **Certificate Desk**, assign three agents in the Command Centre, choose local models or rules and set a prediction budget. Inference shows measured worker latency and usage. After grading, Rewind can replay the current session and run a different late attendance credit without submitting another score.
+
+The arcade follows existing trial seals. Finish the active trial before switching games. In a shared room, use the quest board and map with the team. Room sessions and timed races stay separate. Public course links, independent practice pages and competition URLs remain directly accessible. The arcade level gates apply to island progression.
+
+Run `python tools/test_arcade.py` and `python tools/test_fwe_command.py` with PHP, PDO SQLite, Playwright and Chromium to check the return paths, level gates and workflow. Both create temporary practice databases and isolated browser profiles.
+
 ## Multi-agent lab
 
 Choose **Agent mode** or [open the lab directly](island.html?lab=1). At LV 5, select **Create room** to host. Each invite spawns one independently controlled robot. Choose **Spawn agent** for a tab, or **Copy invite** for a separate browser. With the invite URL you can optionally add an alias, for example `?lab=join&agent=Scout#<room>`. Keep the fragment intact and share it only with invited participants.

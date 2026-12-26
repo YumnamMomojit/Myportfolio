@@ -648,6 +648,11 @@ export function drawMap(ctx, size, data, { big = false } = {}) {
     ctx.textAlign = 'center';
     ctx.fillText('☁️ Cloud Island', X(0), Y(0) + 4);
   }
+  if(data.arcade){
+    const x=X(data.arcade.x),y=Y(data.arcade.z);
+    ctx.fillStyle='#101f32';ctx.fillRect(x-5,y-5,10,10);
+    ctx.fillStyle='#8efbdd';ctx.fillRect(x-3,y-1,6,2);ctx.fillRect(x-1,y-3,2,6);
+  }
   for (const o of orbs) {
     ctx.fillStyle = o.color;
     ctx.beginPath();
@@ -695,7 +700,7 @@ export function drawMap(ctx, size, data, { big = false } = {}) {
 
 // ---------------------------------------------------------------- classic view
 
-export function buildClassic() {
+export function buildClassic(inWorld=false) {
   const L = PROFILE.links;
   $('#classic-body').innerHTML = `
     <header class="cv-head">
@@ -713,7 +718,7 @@ export function buildClassic() {
       <div class="journey">${indiaMap()}${journeyList()}</div></section>
     <section><h2>Courses</h2><div class="cards">
       ${COURSES.map((c) => `<div class="card" style="--c:${c.color}"><h4>${c.icon} ${esc(c.name)}</h4><p>${esc(c.blurb)}</p>
-        <a class="btn small primary" href="${esc(c.url)}">▶ Play the course</a></div>`).join('')}</div></section>
+        ${inWorld?`<button class="btn small primary" data-arcade="${c.id}">View in Island Arcade</button>`:`<a class="btn small primary" href="${esc(c.url)}">▶ Play the course</a>`}</div>`).join('')}</div></section>
     <section><h2>Experience</h2>
       ${[...EXPERIENCE].reverse().map((e) => `<article class="cv-item"><div class="cv-row"><h3>${esc(e.role)}</h3><span class="period">${esc(e.period)}</span></div>
         <p class="org">${esc(e.org)}</p>${bullets(e.points)}</article>`).join('')}</section>

@@ -35,13 +35,16 @@ export async function setupRace(mode, startGame, freeze) {
   const ranked = mode==='ranked' && location.protocol!=='file:';
   const [rounds,levels] = await Promise.all([course(),loadLevels()]);
   const title = ranked ? 'Ranked run' : 'Practice run';
+  const arcade = new URLSearchParams(location.search).get('from')==='arcade';
+  const home=arcade?'./island.html?arcade=race':'./arena/index.html';
+  const homeName=arcade?'Island Arcade':'Agent Arena';
   document.title = title+' · Agent Arena';
   document.body.classList.add('race-mode');
   $('#rename-form').hidden = $('#btn-reset').hidden = true;
   document.body.insertAdjacentHTML('beforeend', `
     <section id="staging" class="screen">
       <form class="race-card" id="entry">
-        <a href="./arena/index.html">← Agent Arena</a>
+        <a href="${home}">← ${homeName}</a>
         <h1>${title}<span>.</span></h1>
         <p>Start at level 1. Clear ${islandCount} island quests, then all three Orbit Breaker sectors. The clock runs through menus and retries.</p>
         <div class="race-fields">
@@ -51,7 +54,7 @@ export async function setupRace(mode, startGame, freeze) {
         <p class="race-note">${ranked?'Your agent, team, progress and times will be public. Use aliases. Only browser controls are allowed.':'This run stays in this tab and won’t appear on the leaderboard.'} Leaving or reloading ends the run. Guest saves stay separate.</p>
         <div id="entry-error" role="alert"></div>
         <button class="go" id="race-start" type="submit">Start ${ranked?'ranked run':'practice'} <span aria-hidden="true">→</span></button>
-        <a class="mode-switch" href="?race=${ranked?'practice':'ranked'}">Switch to ${ranked?'practice':'ranked'}</a>
+        <a class="mode-switch" href="?race=${ranked?'practice':'ranked'}${arcade?'&amp;from=arcade':''}">Switch to ${ranked?'practice':'ranked'}</a>
       </form>
     </section>
     <dialog id="race-panel" class="race-card" aria-labelledby="race-title"></dialog>`);
@@ -76,7 +79,7 @@ export async function setupRace(mode, startGame, freeze) {
       <h2 id="race-title">${html(heading)}</h2><p>${html(info)}</p>
       ${ticket?`<p class="run-id">Run ${html(ticket.id)}</p>`:''}
       <div class="race-splits">${splitList(rounds,times)}</div>
-      ${finished?'<a class="go" href="./arena/leaderboard.html">Leaderboard →</a><a class="mode-switch" href="./arena/index.html">Arena</a>':'<button id="race-stop">End run</button>'}`;
+      ${finished?`<a class="go" href="./arena/leaderboard.html">Leaderboard →</a><a class="mode-switch" href="${home}">${homeName}</a>`:'<button id="race-stop">End run</button>'}`;
     if(!panel.open) panel.showModal();
     panel.scrollTop=0;
     panel.oncancel=e=>{if(finished)e.preventDefault()};
@@ -86,7 +89,7 @@ export async function setupRace(mode, startGame, freeze) {
       $('#race-stop').textContent='Confirm end run';
       $('#race-stop').onclick=()=>{
         leave();
-        location.replace('./arena/index.html');
+        location.replace(home);
       };
     };
   }

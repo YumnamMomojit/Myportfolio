@@ -17,6 +17,8 @@ import { createDog } from './dog.js';
 import { CERTS, GRAND_NEEDS, checkCerts, certById, certCode, certPostText, certPostTextX, linkedInAddURL, verifyURL, shareURL, certsPanelHTML } from './certs.js';
 import { esc } from './utils.js';
 import * as UI from './ui.js';
+import { createArcade, gameById, openSaga } from './arcade.js';
+import { ARCADE, buildCabinet } from './arcade-art.js';
 
 const $ = (s) => document.querySelector(s);
 const canvas = $('#scene');
@@ -30,6 +32,7 @@ const joining = !competing && params.get('lab') === 'join';
 let labMode = joining || (!competing && params.get('lab') === '1');
 let lab;
 let workflow;
+let arcade, cabinet, playingArcade=false;
 let race;
 const SAVE_KEY = 'cloud-island-progress-v1';
 const SETTINGS_KEY = 'cloud-island-settings-v1';
@@ -455,6 +458,7 @@ function grantXP(n) {
       if (I.req > before && I.req <= after) setTimeout(() => UI.toast(`🔓 ${I.name} unlocked!`, `Travel there by ${I.via}`, 'achieve', I.icon), 1400);
     }
     W.setLevel(after, state);
+    arcade?.levelChanged(before,after,UI.toast);
     lab?.levelChanged(before, after);
   }
   awardCerts();
@@ -709,18 +713,67 @@ function openWorkshop() {
   UI.showRawPanel({ kicker: 'Cloud Island · near the Fun Park', title: '🛠️ Golden Workshop', color: '#facc15', html: dog.workshopHTML() });
   sound.open();
 }
-function openCourse(id) {
-  lessons.onClose();
-  puzzles.close();
-  const C = UI.courseById(id);
-  UI.showRawPanel({
-    kicker: 'AI Learning Lab · course', title: `${C.icon} ${C.name}`, color: C.color,
-    html: `<p class="lead">${esc(C.blurb)}</p>
-      <p>${esc(C.how)}</p>
-      <p><a class="btn primary" href="${esc(C.url)}">▶ Play the ${esc(C.name)}</a></p>
-      <p class="muted">Opens in this tab. Your island progress stays saved in this browser — use ← Portfolio in the course to come back.</p>`,
-  });
-  sound.open();
+function arcadeBlock(id) {
+  if (competing || joining) return 'Finish your current session first.';
+  if (ride || cubeMode) return 'Finish your ride or exit the cube first.';
+  if (islands.stranded()) return 'Finish your island trial to reopen the arcade.';
+  if (lab?.inRoom && !['room','quests'].includes(id)) return 'Finish your agent room session before starting another game.';
+  return '';
+}
+function browseGames(id) {
+  if (!arcade) return UI.toast('Island Arcade','Available outside competition and invited sessions.','info','🎮');
+  if (viewState.tour) $('#leave-tour').click();
+  while (UI.isOverlayOpen()) closeOverlay();
+  keys.clear();
+  input.jump=false;
+  sound.water(0);
+  refreshArcade=true;
+  arcade.open(id);
+}
+async function openDesk(back,fromArcade=false) {
+  if (UI.levelOf(state.xp)<gameById('desk').level || arcadeBlock('desk')) return browseGames('desk');
+  if (!workflow) {
+    const {createWorkflow}=await import('../arena/fwe.js');
+    workflow=createWorkflow(scene,W);
+  }
+  sound.water(0);
+  workflow.open(back,fromArcade?'Return to Island Arcade':'Return to Agent mode');
+}
+async function playGame(game,action,close) {
+  const {id}=game;
+  if (id==='room') {
+    close();
+    if (lab) lab.open();
+    else await enterAgentMode();
+    return;
+  }
+  if(id==='race') {
+    // A race starts its own island with fresh state and keeps the 27 original checks.
+    location.assign('./island.html?race='+action+'&from=arcade');
+    return;
+  }
+  if (mode==='attract') {
+    startGame($('#name-form').hidden?settings.explorer:$('#explorer-name').value);
+    mode='play';
+  }
+  if (id==='quests') {
+    close();
+    if(action==='tasks')openPanel('tasks');
+    else if(action==='map')toggleMap();
+    else travelTo(action);
+    return;
+  }
+  const back=()=>{playingArcade=false;browseGames(id);};
+  if(id==='desk')await openDesk(back,true);
+  else if(id==='orbit'){
+    const {practiceOrbit}=await import('../arena/orbit-practice.js');
+    await practiceOrbit(back);
+    playingArcade=true;
+  }else if(game.url){
+    openSaga(game,back);
+    playingArcade=true;
+  }
+  close();
 }
 function openRiddle() {
   const solved = state.riddles.includes('mystery');
@@ -784,7 +837,8 @@ function openPanel(id) {
   if (id === 'riddle:mystery') return openRiddle();
   if (id === 'dog') return dog.pet();
   if (id === 'workshop') return openWorkshop();
-  if (id.startsWith('course:') && UI.courseById(id.slice(7))) return openCourse(id.slice(7));
+  if (id==='arcade') return browseGames();
+  if (id.startsWith('course:') && UI.courseById(id.slice(7))) return browseGames(id.slice(7));
   lessons.onClose();
   puzzles.close();
   if (id === 'secret' && W.chest) W.chest.open = true;
@@ -837,6 +891,7 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (UI.isOverlayOpen()) return;
+  if (e.code==='KeyB' && arcade && !onControl && !e.repeat && !e.ctrlKey && !e.metaKey) return browseGames();
   if (onControl && (e.code === 'Space' || e.code === 'Enter')) return;
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   if (e.code === 'Space' && !e.repeat) input.jump = true;
@@ -993,6 +1048,8 @@ document.addEventListener('submit', (e) => {
   }
 });
 document.addEventListener('click', (e) => {
+  const game=e.target.closest('[data-arcade]');
+  if(game){e.preventDefault();return browseGames(game.dataset.arcade);}
   if (islands.handleClick(e.target)) return;
   if (lessons.handleClick(e.target)) return;
   if (puzzles.handleClick(e.target)) return;
@@ -1042,7 +1099,8 @@ function renderMapList() {
     return `<li><button class="travel ${locked ? 'locked' : ''}" data-travel="isle:${I.id}" style="--c:${I.color}" ${locked ? 'aria-disabled="true"' : ''}>
       <span class="dot"></span><span>${I.icon} ${I.name}</span><small>${locked ? `🔒 LV ${I.req}${I.id === 'mystery' ? ' + riddle' : ''}` : state.islands.includes(I.id) ? 'visited' : 'unlocked'}</small></button></li>`;
   }).join('');
-  $('#travel-list').innerHTML = ZONES.map((z) => `<li><button class="travel" data-travel="${z.id}" style="--c:${z.color}">
+  const games = arcade ? '<li><button class="travel" data-travel="arcade" style="--c:#87f3d5"><span class="dot"></span><span>Island Arcade</span><small>LV 1–6</small></button></li>' : '';
+  $('#travel-list').innerHTML = games+ZONES.map((z) => `<li><button class="travel" data-travel="${z.id}" style="--c:${z.color}">
     <span class="dot"></span><span>${z.name}</span><small>${state.visited.includes(z.id) ? 'visited' : 'undiscovered'}</small></button></li>`).join('') +
     `<li class="travel-head">Islands</li>${isles}`;
 }
@@ -1076,9 +1134,10 @@ function travelTo(id) {
     camTarget.copy(player.pos).y += 1.5;
     return;
   }
-  const z = ZONES.find((zz) => zz.id === id);
+  const z = id==='arcade' ? ARCADE : ZONES.find((zz) => zz.id === id);
   let x, zz;
-  if (id === 'about') { x = 0; zz = 24; }
+  if (id==='arcade') { x=z.x+Math.sin(z.yaw)*3.7; zz=z.z+Math.cos(z.yaw)*3.7; }
+  else if (id === 'about') { x = 0; zz = 24; }
   else if (id === 'experience') { x = 16; zz = -2; }
   else if (id === 'journey') { x = 44; zz = 17; } // south edge, so India reads north-up
   else {
@@ -1212,6 +1271,7 @@ function visibility(){
   haze.density=title && viewState.tour && viewState.shot===3 ? .0032 : .0068;
   player.rig.root.visible=!title;
   challengeBoard.visible=!title;
+  if(cabinet)cabinet.visible=!title;
   for (const ring of W.signalWaves) ring.visible=!title;
   for (const orb of W.orbs) orb.pillar.visible=!title;
   // Cull tiny, overlapping wayfinding signs in the distance.
@@ -1485,6 +1545,7 @@ function mapData() {
     zones: ZONES.map((z) => ({ ...z, visited: state.visited.includes(z.id) })),
     orbs: W.orbs.filter((o) => !o.collected).map((o) => ({ x: o.group.position.x, z: o.group.position.z, color: o.skill.color })),
     player: player.pos,
+    arcade:arcade?ARCADE:null,
     peers: lab?.mapPeers(),
     yaw: player.yaw,
     islandR: ISLAND_R,
@@ -1499,9 +1560,16 @@ function mapData() {
   };
 }
 
+let refreshArcade=false;
 function frame() {
   if (mode === 'finished') return;
   const raw = Math.min(clock.getDelta(), 0.05);
+  if(playingArcade || arcade?.active){
+    // Keep one frame of scenery under the menu. A second game does its own rendering.
+    if(arcade?.active && refreshArcade){refreshArcade=false;render();}
+    requestAnimationFrame(frame);
+    return;
+  }
   fps += (1 / Math.max(raw, 1e-3) - fps) * 0.05;
   tick(raw * timeScale);
   render();
@@ -1558,6 +1626,7 @@ camera.updateProjectionMatrix();
 
 addEventListener('resize', () => {
   if (!innerWidth || !innerHeight) return; // minimised / hidden pane
+  refreshArcade=true;
   fitCamera();
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight, false);
@@ -1588,7 +1657,22 @@ if (isTouch) {
 }
 $('#quests').classList.add('collapsed');
 $('#quests .q-head').setAttribute('aria-expanded','false');
-UI.buildClassic();
+if (!competing && !joining) {
+  cabinet=buildCabinet(scene,W);
+  arcade=createArcade({state:()=>state,blocked:arcadeBlock,play:playGame,back(){
+    if(mode!=='attract')canvas.focus({preventScroll:true});
+  }});
+  $('#arc-start').onclick=()=>browseGames();
+  const button=document.createElement('button');
+  button.id='arc-toggle';
+  button.setAttribute('aria-label','Island Arcade menu');
+  button.setAttribute('aria-haspopup','dialog');
+  button.title='Island Arcade (B)';
+  button.append($('#arc-title svg').cloneNode(true),'Arcade');
+  button.onclick=()=>browseGames();
+  $('.hud-tr').append(button);
+}
+UI.buildClassic(true);
 applyQuality();
 syncSoundBtn();
 W.setLevel(UI.levelOf(state.xp), state);
@@ -1621,10 +1705,12 @@ if (competing) {
 } else {
   $('#loader').classList.add('hidden');
   $('#start').classList.remove('hidden');
+  if(params.has('arcade'))browseGames(gameById(params.get('arcade'))?.id);
 }
 
 async function enterAgentMode() {
-  if (competing || mode !== 'attract' || lab) return;
+  if (competing || lab) return;
+  const playing=mode!=='attract';
   $('#start').classList.add('hidden');
   $('#loader').classList.remove('hidden');
   $('#loader p').textContent = 'Opening Agent mode…';
@@ -1632,13 +1718,7 @@ async function enterAgentMode() {
     const { installLab } = await import('../arena/lab.js');
     lab = installLab({
       scene, world: W, player, canvas, state: () => state, setTag, levelOf: UI.levelOf, toast: UI.toast,
-      async openWorkflow() {
-        if (!workflow) {
-          const {createWorkflow}=await import('../arena/fwe.js');
-          workflow=createWorkflow(scene,W);
-        }
-        workflow.open();
-      },
+      openWorkflow:openDesk,deskLevel:gameById('desk').level,
       spawnAgent(agent, pos) {
         state.xp = agent.xp;
         W.setLevel(UI.levelOf(state.xp), state);
@@ -1649,6 +1729,11 @@ async function enterAgentMode() {
     });
   } catch (error) {
     console.error(error);
+    if(playing){
+      $('#loader').classList.add('hidden');
+      UI.toast('Could not load Agent mode','Please try again.','info','🎮');
+      return;
+    }
     $('#loader .spinner').hidden = true;
     $('#loader p').textContent = 'Agent mode could not load. Please try again or play solo.';
     $('#loader a').href = './island.html';
@@ -1667,7 +1752,8 @@ async function enterAgentMode() {
   $('#loader').classList.add('hidden');
   if (joining) await lab.join();
   else {
-    startGame(settings.explorer);
+    if(!playing)startGame(settings.explorer);
+    else $('#change-mode').hidden=true;
     lab.open();
   }
 }

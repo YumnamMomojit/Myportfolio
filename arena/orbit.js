@@ -83,7 +83,7 @@ function displayControl(root){
   };
 }
 
-export function mountOrbit({levels,seed,clock,mode,firstMove,exit,cleared}){
+export function mountOrbit({levels,seed,clock,mode,firstMove,exit,cleared,arcade=false}){
   const root=document.createElement('dialog');
   root.className='ob';root.setAttribute('aria-label','Orbit Breaker');
   const $=selector=>root.querySelector(selector);
@@ -91,7 +91,7 @@ export function mountOrbit({levels,seed,clock,mode,firstMove,exit,cleared}){
     <canvas id="ob-board" tabindex="-1" autofocus aria-label="Blade run. Move with WASD, arrow keys or drag."></canvas>
     <div class="ob-shade"></div>
     <div class="ob-top">
-      <button class="ob-exit" aria-label="${firstMove?'Back to Agent Arena':'Run progress and splits'}">${icon('back')}</button>
+      <button class="ob-exit" aria-label="${arcade?'Return to Island Arcade':firstMove?'Back to Agent Arena':'Run progress and splits'}">${icon('back')}</button>
       <div class="ob-id"><span id="ob-number"></span><h1 id="ob-name"></h1></div>
       <div class="ob-times"><small>${mode.split(' ').includes('Ranked')?'Ranked':'Practice'}</small><time id="ob-time"></time></div>
       <button class="ob-audio" aria-label="Toggle sound" aria-pressed="false">${icon('muted')}</button>
@@ -244,7 +244,7 @@ export function mountOrbit({levels,seed,clock,mode,firstMove,exit,cleared}){
   raf=requestAnimationFrame(frame);
   return {show,
     notice(msg){notice=msg;hud()},
-    results(splits,fmt){
+    results(splits,fmt,replay){
       clearInterval(timer);stamp();cancelAnimationFrame(raf);view.hide();
       if(help.open)help.close();
       const tip=$('.ob-display-tip');
@@ -253,9 +253,10 @@ export function mountOrbit({levels,seed,clock,mode,firstMove,exit,cleared}){
        <h2>Convoy cleared!</h2>
        <p>All three rivals defeated. Times include retries.</p>
        ${splits.map(item=>`<div class="ob-split"><b>${item.name}</b><span>⚡ ${item.power}</span><time>${fmt(item.elapsed,1)}</time></div>`).join('')}
-       <button class="ob-primary">Play again</button> <a href="./index.html">Agent Arena →</a></div>`;
+       <button class="ob-primary">Play again</button> ${arcade?'<button class="ob-arcade">Island Arcade →</button>':'<a href="./index.html">Agent Arena →</a>'}</div>`;
       root.append(display.button,tip);
-      $('.ob-result button').onclick=()=>location.reload();
+      if(arcade)$('.ob-arcade').onclick=exit;
+      $('.ob-result button').onclick=replay||(()=>location.reload());
       $('.ob-result button').focus();
     },
     close(){

@@ -82,13 +82,14 @@ export function makeStage(scene,world) {
     for(let j=0;j<3;j++)box(packet,metal,.32,.033,.02,0,.09-.1*j,.04);
     box(packet,lit,.5,.125,.075,0,.25,0);
     packet.visible=false;
-    bots[role]={group,bot,bars,side,packet,lit};
+    bots[role]={group,bot,bars,side,packet,lit,color:agent.color};
   }
   let width=0,height=0,spacing=4.8,distance=13,unit=80;
-  function fit() {
+  let panelWidth=0;
+  function fit(panel) {
     refresh=true;
-    const w=innerWidth,h=innerHeight;
-    width=w;height=h;
+    const w=innerWidth-panel,h=innerHeight;
+    width=innerWidth;height=h;panelWidth=panel;
     const portrait=w<=640 && h>565;
     const compact=h<520;
     const area=Math.min(w-28,1120);
@@ -97,19 +98,24 @@ export function makeStage(scene,world) {
     distance=14;
     const y=portrait?Math.max(130,(h-340)*.54):compact?h*.35:Math.min(h*.398,(h-208)*.55);
     camera.fov=2*Math.atan(h/(2*unit*distance))*180/Math.PI;
-    camera.aspect=w/h;
-    camera.setViewOffset(w,h,0,h/2-y,w,h);
+    camera.aspect=innerWidth/h;
+    camera.setViewOffset(innerWidth,h,panel/2,h/2-y,innerWidth,h);
     camera.position.set(0,4.85,distance).add(deck.position);
     camera.lookAt(deck.position.x,deck.position.y+1.3,deck.position.z);
     camera.updateProjectionMatrix();
     for(const {group,side} of Object.values(bots))group.position.x=side*spacing;
   }
   let reduced=false;
-  function animate(t,dt,states,active) {
-    if(width!==innerWidth || height!==innerHeight)fit();
+  function animate(t,dt,states,active,panel) {
+    if(width!==innerWidth || height!==innerHeight || panel!==panelWidth)fit(panel);
     reduced=soft.matches;
     world.sky.position.copy(camera.position);
     for(const [role,{bot,bars,side,packet,lit,group}] of Object.entries(bots)) {
+      if(bots[role].color!==crew[role].color){
+        bots[role].color=crew[role].color;
+        bot.setColor(crew[role].color);
+        lit.color.set(crew[role].color);
+      }
       const {count,locked,work,transfer,finished}=states[role];
       const busy=work&&!locked;
       const approach=active&&!reduced?Math.max(0,1-active/1.85):0;

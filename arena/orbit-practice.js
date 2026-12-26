@@ -2,26 +2,38 @@ import {loadLevels} from './orbit-engine.js';
 import {mountOrbit} from './orbit.js';
 import {fmt} from './common.js';
 
-try {
+export async function practiceOrbit(onExit) {
   const levels=await loadLevels();
-  let start,finished;
+  function play(){
+  let start,finished,next;
   const splits=[];
   const runtime=()=>finished??(start==null?0:performance.now()-start);
   const simulation=mountOrbit({
     levels, clock:()=>fmt(runtime(),1), mode:'Sector practice',
     seed:crypto.getRandomValues(new Uint8Array(3)),
     firstMove(){start??=performance.now()},
-    exit(){location.href='./index.html'},
+    arcade:!!onExit,
+    exit(){
+      clearTimeout(next);
+      simulation.close();
+      if(onExit)onExit();else location.href='./index.html';
+    },
     cleared(index,board){
       splits.push({name:board.name,power:board.power,elapsed:runtime()});
       if(index===levels.length-1)finished=runtime();
-      setTimeout(()=>{
-        if(index===levels.length-1)simulation.results(splits,fmt);
+      next=setTimeout(()=>{
+        if(index===levels.length-1)simulation.results(splits,fmt,()=>{simulation.close();play();});
         else simulation.show(index+1);
       },700);
     }
   });
   simulation.show(0);
+  }
+  play();
+}
+
+if(document.querySelector('.ob-loader'))try {
+  await practiceOrbit();
   document.querySelector('.ob-loader').remove();
 }catch(err){
   console.error(err);

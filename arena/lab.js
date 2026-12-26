@@ -19,7 +19,7 @@ async function send(message, keepalive=false) {
   return data;
 }
 
-export function installLab({scene,world,player,canvas,state,setTag,levelOf,toast,spawnAgent,openWorkflow}) {
+export function installLab({scene,world,player,canvas,state,setTag,levelOf,toast,spawnAgent,openWorkflow,deskLevel}) {
   const peers = createPeers(scene,player);
   if (guest) {
     document.querySelector('#btn-reset').hidden=true;
@@ -39,7 +39,7 @@ export function installLab({scene,world,player,canvas,state,setTag,levelOf,toast
     <h2 id="lab-title">Agent mode</h2></div><button id="lab-close" aria-label="Return to island">×</button></header>
     <p id="lab-status" role="status"></p>
     <section id="lab-entry">
-      <button type="button" id="lab-fwe"><span>Certificate Desk<small>FWE practice · Watch 3 agents work together</small></span><b aria-hidden="true">→</b></button>
+      <button type="button" id="lab-fwe"><span>Certificate Desk<small>Agent Command Centre · Live inference &amp; rewind</small></span><b aria-hidden="true">→</b></button>
       <p>Create a room, then use <strong>Spawn agent</strong> to add a robot in a new tab. Each agent has its own camera and controls.</p>
       <div id="lab-tiers"></div><p id="lab-level"></p>
       <form id="lab-form"><label for="lab-name">Your room alias</label>
@@ -89,6 +89,10 @@ export function installLab({scene,world,player,canvas,state,setTag,levelOf,toast
   function entry() {
     const level=hostLevel();
     const locked=level<5;
+    const deskLocked=level<deskLevel;
+    el('fwe').toggleAttribute('data-locked',deskLocked);
+    el('fwe').querySelector('small').textContent=deskLocked?
+      'LV '+deskLevel+' · View unlock requirements':'Agent Command Centre · Live inference & rewind';
     el('form').hidden=locked;
     el('play').hidden=!locked;
     el('level').textContent=locked ? 'You’re at level '+level+'. Earn '+(1000-state().xp)+' more XP to host.' :
@@ -232,7 +236,7 @@ export function installLab({scene,world,player,canvas,state,setTag,levelOf,toast
   el('fwe').onclick=async()=>{
     el('fwe').disabled=true;
     try {
-      await openWorkflow();
+      await openWorkflow(open);
       dialog.close();
     } catch(err) {
       console.error(err);
@@ -272,6 +276,7 @@ export function installLab({scene,world,player,canvas,state,setTag,levelOf,toast
   updateChip();
   return {
     identity,open,join:connect,
+    get inRoom(){return !!session||starting;},
     animate(dt) { if (board) peers.animate(dt); },
     mapPeers:()=>board ? peers.mapPeers() : undefined,
     levelChanged(before,after) {
